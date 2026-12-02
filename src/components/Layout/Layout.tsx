@@ -75,7 +75,7 @@ const Layout = ({ children }: Props) => {
         />
       </Box>
       {match !== null && matchNoSideMenu === null ? (
-        <Box gridArea="body" display="grid" gridTemplateColumns="minmax(300px, 2fr) 10fr">
+        <Box gridArea="body" display="grid" gridTemplateColumns="300px minmax(0, 1fr)">
           <Box gridColumn="auto" sx={{ backgroundColor: 'background.paper' }}>
             <SideMenu />
           </Box>
