@@ -22,7 +22,11 @@ describe('Layout branch coverage', () => {
       </MemoryRouter>
     );
 
-    expect(document.querySelector('[data-testid="side-menu-mock"]')).toBeInTheDocument();
+    const sideMenu = document.querySelector('[data-testid="side-menu-mock"]');
+    expect(sideMenu).toBeInTheDocument();
+    expect(sideMenu?.parentElement?.parentElement).toHaveStyle({
+      gridTemplateColumns: '300px minmax(0, 1fr)',
+    });
     expect(document.querySelector('[data-testid="footer-mock"]')).toBeInTheDocument();
     expect(document.querySelector('[data-testid="header-mock"]')).toBeInTheDocument();
   });
