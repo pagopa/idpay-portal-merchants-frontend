@@ -25,14 +25,14 @@
     "initiativeOverview": {
       "info": {
         "button": "Scopri di più",
-        "description": "Il Bonus Valore è un contributo pubblico del Ministero delle Imprese e del Made in Italy che permette ai consumatori di acquistare un decoder DVB-T2 (terrestre) o DVB-S2 (satellitare) con uno sconto diretto applicato dal rivenditore: fino a € 30,00 per il terrestre e fino a € 70,00 per il satellitare, pari al 70% del prezzo di acquisto. Il fondo totale è di € 30.000.000,00.",
-        "message": "È il contributo, erogato dal Ministero delle Imprese e del Made in Italy, per incentivare la sostituzione di un elettrodomestico con un modello ad alta efficienza energetica e promuovere la sostenibilità e la transizione energetica.",
+        "description": "Lorem ipsum dolor sit amet consectetur adipiscing elit vero do. Non sunt ipsum quis proident et esse. Qui mollit at id est aliqua lorem. Id sunt et ex voluptate qui ea sunt. Occaecat ullamco sit quis laborum dignissimos.",
+        "message": "Lorem ipsum dolor sit amet consectetur adipiscing elit vero do. Non sunt ipsum quis proident et esse. Qui mollit at id est aliqua lorem. Id sunt et ex voluptate qui ea sunt. Occaecat ullamco sit quis laborum dignissimos.",
         "title": "Cos'è Bonus Valore?"
       }
     },
     "initiativesList": {
       "onboardingModal": {
-        "description": "Bonus Valore è un contributo pubblico del Ministero delle Imprese e del Made in Italy che permette ai consumatori di acquistare un decoder DVB-T2 (terrestre) o DVB-S2 (satellitare) con uno sconto diretto applicato dal rivenditore."
+        "description": "Stai per aderire al bonus selezionato. Clicca su conferma per completare l'adesione."
       }
     }
   }
