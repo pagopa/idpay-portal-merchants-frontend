@@ -25,9 +25,8 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { intiativesListSelector } from '../../redux/slices/initiativesSlice';
 import { initiativesApi } from '../../redux/api/initiativesApi';
 import EmptyList from '../components/EmptyList';
-import { InitiativeDTO } from '../../api/generated/merchants/data-contracts';
+import { InitiativeDTO, InitiativeResponse } from '../../api/generated/merchants/data-contracts';
 import InitiativeOnboardingModal from '../../components/InitiativeOnboardingModal/InitiativeOnboardingModal';
-import AlertComponent from '../../components/Alert/AlertComponent';
 import ROUTES from '../../routes';
 import { getMerchantInitiativesAvailable } from '../../services/merchantService';
 import { useUserPermissions, PERMISSION_KEYS } from '../../hooks/useUserPermissions';
@@ -38,7 +37,7 @@ type StatusEnum = InitiativeDTO['status'];
 const PUBLISHED: StatusEnum = 'PUBLISHED';
 const CLOSED: StatusEnum = 'CLOSED';
 
-const filterInitiativesBySearch = (list: Array<Data>, searchValue: string) => {
+const filterInitiativesBySearch = <T extends {initiativeName?: string}>(list: Array<T>, searchValue: string) => {
   const search = searchValue.toLocaleLowerCase();
 
   return search.length > 0
@@ -141,7 +140,7 @@ const InitiativesList = () => {
   const [orderBy, setOrderBy] = useState<keyof Data>('initiativeName');
   const [initiativeList, setInitiativeList] = useState<Array<Data>>([]);
   const [initiativeListFiltered, setInitiativeListFiltered] = useState<Array<Data>>([]);
-  const [newInitiativesListFiltered, setNewInitiativesListFiltered] = useState<Array<Data>>([]);
+  const [newInitiativesListFiltered, setNewInitiativesListFiltered] = useState<Array<InitiativeResponse>>([]);
   const history = useHistory();
   const { t } = useScopedTranslation();
   const [value, setValue] = useState(0);
@@ -149,7 +148,7 @@ const InitiativesList = () => {
   const [newInitiativesLoading, setNewInitiativesLoading] = useState(false);
   const [newInitiativesLoaded, setNewInitiativesLoaded] = useState(false);
   const [newInitiativesLoadError, setNewInitiativesLoadError] = useState(false);
-  const [newInitiativesList, setNewInitiativesList] = useState<Array<Data>>([]);
+  const [newInitiativesList, setNewInitiativesList] = useState<Array<InitiativeResponse>>([]);
   const initiativesListSel = useAppSelector(intiativesListSelector);
   const dispatch = useAppDispatch();
   const { isActionDisabled } = useUserPermissions();
@@ -211,13 +210,13 @@ const InitiativesList = () => {
         size: 1000,
       });
 
-      const mappedInitiativeList: Array<Data> = normalizeAvailableInitiatives(response).map<Data>(
+      const mappedInitiativeList: Array<InitiativeResponse> = normalizeAvailableInitiatives(response).map<InitiativeResponse>(
         (item, index) => ({
           initiativeId: (item as { initiativeId?: string }).initiativeId || '',
           initiativeName: (item as { initiativeName?: string }).initiativeName || '',
           organizationName: (item as { organizationName?: string }).organizationName || '',
           status: String((item as { status?: StatusEnum }).status ?? ''),
-          onboardStatus: (item as { onboardStatus?: string }).onboardStatus ?? '',
+          onboardStatus: (item as { onboardStatus?: InitiativeResponse['onboardStatus'] }).onboardStatus,
           id: index,
         })
       );
@@ -246,11 +245,9 @@ const InitiativesList = () => {
     modalOpen,
     selectedInitiative,
     isOnboardingLoading,
-    onboardingAlertState,
     openOnboardingModal,
     closeOnboardingModal,
     confirmOnboarding,
-    closeOnboardingAlert,
   } = useInitiativeOnboarding(handleOnboardingSuccess);
 
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -296,11 +293,11 @@ const InitiativesList = () => {
   };
 
   useEffect(() => {
-    setInitiativeListFiltered(filterInitiativesBySearch(initiativeList, searchValue));
+    setInitiativeListFiltered(filterInitiativesBySearch<Data>(initiativeList, searchValue));
   }, [initiativeList, searchValue]);
 
   useEffect(() => {
-    setNewInitiativesListFiltered(filterInitiativesBySearch(newInitiativesList, searchValue));
+    setNewInitiativesListFiltered(filterInitiativesBySearch<InitiativeResponse>(newInitiativesList, searchValue));
   }, [newInitiativesList, searchValue]);
 
   const handleRequestSort = (_event: React.MouseEvent<unknown>, property: keyof Data) => {
@@ -510,7 +507,7 @@ const InitiativesList = () => {
             <NewInitiativesTabContent
               isLoading={newInitiativesLoading}
               isError={newInitiativesLoadError}
-              initiatives={stableSort(
+              initiatives={stableSort<InitiativeResponse>(
                 newInitiativesListFiltered,
                 getComparator(
                   order,
@@ -535,18 +532,6 @@ const InitiativesList = () => {
         isLoading={isOnboardingLoading}
         onClose={closeOnboardingModal}
         onConfirm={confirmOnboarding}
-      />
-
-      <AlertComponent
-        isOpen={onboardingAlertState.open}
-        severity={onboardingAlertState.severity}
-        title={t(onboardingAlertState.titleKey, {
-          initiativeName: onboardingAlertState.initiativeName ?? '',
-        })}
-        text={t(onboardingAlertState.messageKey, {
-          initiativeName: onboardingAlertState.initiativeName ?? '',
-        })}
-        onClose={closeOnboardingAlert}
       />
     </Box>
   );

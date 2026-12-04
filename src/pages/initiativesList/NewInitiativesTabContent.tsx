@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   Box,
   Button,
+  Chip,
   CircularProgress,
   Paper,
   Table,
@@ -19,19 +20,41 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { theme } from '@pagopa/mui-italia/theme';
+import { TFunction } from 'i18next';
 import useScopedTranslation from '../../hooks/useScopedTranslation';
 import DialogComponent from '../../components/Dialog/DialogComponent';
+import { InitiativeResponse } from '../../api/generated/merchants/data-contracts';
 import { Data, EnhancedTableProps } from './helpers';
+
+type StatusEnum = "notOnboarded" | "blacklisted"
+
+type notOnboardableModalProps = {
+  isOpen: boolean;
+  descriptionKey: string;
+}
 
 type Props = {
   isLoading: boolean;
   isError: boolean;
-  initiatives: Array<Data>;
+  initiatives: Array<InitiativeResponse & { blacklisted?: boolean }>;
   order: EnhancedTableProps['order'];
   orderBy: EnhancedTableProps['orderBy'];
   onRequestSort: EnhancedTableProps['onRequestSort'];
   onAdhere: (initiative: { initiativeId: string; initiativeName: string }) => void;
   isAdhereDisabled?: boolean;
+};
+
+const statusChipMap: Record<StatusEnum, (t: TFunction<"translation", undefined>) => React.JSX.Element> = {
+  notOnboarded: (t) => <Chip
+    sx={{ fontSize: '14px' }}
+    label={t('enums.initiativeStatus.notOnboarded')}
+    color="info"
+  />,
+  blacklisted: (t) => <Chip
+    sx={{ fontSize: '14px' }}
+    label={t('enums.initiativeStatus.blacklisted')}
+    color="error"
+  />
 };
 
 function NewInitiativesTableHead(props: EnhancedTableProps) {
@@ -41,40 +64,51 @@ function NewInitiativesTableHead(props: EnhancedTableProps) {
     onRequestSort(event, property);
   };
 
-  const sortableColumns: Array<{
-    id: Extract<keyof Data, 'initiativeName' | 'organizationName'>;
+  const columns: Array<{
+    id: Extract<keyof Data, 'initiativeName' | 'organizationName' | 'onboardStatus'>;
     label: string;
+    isSortable?: boolean
   }> = [
-    {
-      id: 'initiativeName',
-      label: t('pages.initiativesList.initiativeName'),
-    },
-    {
-      id: 'organizationName',
-      label: t('pages.initiativesList.organizationName'),
-    },
-  ];
+      {
+        id: 'initiativeName',
+        label: t('pages.initiativesList.initiativeName'),
+        isSortable: true
+      },
+      {
+        id: 'organizationName',
+        label: t('pages.initiativesList.organizationName'),
+        isSortable: true
+      },
+      {
+        id: 'onboardStatus',
+        label: t('commons.status'),
+      },
+    ];
 
   return (
     <TableHead sx={{ backgroundColor: '#E8EBF1' }}>
       <TableRow>
-        {sortableColumns.map(({ id, label }) => {
+        {columns.map(({ id, label, isSortable }) => {
           const isActive = orderBy === id;
 
           return (
             <TableCell align="left" padding="normal" sortDirection={isActive ? order : false} key={id}>
-              <TableSortLabel
-                active={isActive}
-                direction={isActive ? order : 'asc'}
-                onClick={createSortHandler(id)}
-              >
-                {label}
-                {isActive ? (
-                  <Box component="span" sx={{ ...visuallyHidden }}>
-                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
-                  </Box>
-                ) : null}
-              </TableSortLabel>
+              {
+                isSortable ?
+                  <TableSortLabel
+                    active={isActive}
+                    direction={isActive ? order : 'asc'}
+                    onClick={createSortHandler(id)}
+                  >
+                    {label}
+                    {isActive ? (
+                      <Box component="span" sx={{ ...visuallyHidden }}>
+                        {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                      </Box>
+                    ) : null}
+                  </TableSortLabel> :
+                  label
+              }
             </TableCell>
           );
         })}
@@ -95,7 +129,10 @@ const NewInitiativesTabContent = ({
   isAdhereDisabled = false,
 }: Props) => {
   const { t } = useScopedTranslation();
-  const [isNotOnboardableModalOpen, setIsNotOnboardableModalOpen] = useState(false);
+  const [isNotOnboardableModal, setIsNotOnboardableModal] = useState<notOnboardableModalProps>({
+    isOpen: false,
+    descriptionKey: 'description'
+  });
 
   return (
     <Paper
@@ -188,7 +225,7 @@ const NewInitiativesTabContent = ({
                 {initiatives.map((row, index) => {
                   const labelId = `new-initiatives-row-${index}`;
                   return (
-                    <TableRow tabIndex={-1} key={row.id}>
+                    <TableRow tabIndex={-1} key={row.initiativeId}>
                       <TableCell id={labelId} scope="row">
                         <Box
                           component="button"
@@ -206,6 +243,7 @@ const NewInitiativesTabContent = ({
                         </Box>
                       </TableCell>
                       <TableCell>{row.organizationName?.trim() ? row.organizationName : '-'}</TableCell>
+                      <TableCell>{row?.blacklisted ? statusChipMap.blacklisted(t) : statusChipMap.notOnboarded(t)}</TableCell>
                       <TableCell align="right">
                         {row.onboardStatus === 'ONBOARDABLE' ? (
                           <Box
@@ -227,8 +265,8 @@ const NewInitiativesTabContent = ({
                             }}
                             onClick={() =>
                               onAdhere({
-                                initiativeId: row.initiativeId,
-                                initiativeName: row.initiativeName,
+                                initiativeId: row.initiativeId || '',
+                                initiativeName: row.initiativeName || '',
                               })
                             }
                           >
@@ -238,7 +276,10 @@ const NewInitiativesTabContent = ({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setIsNotOnboardableModalOpen(true)}
+                            onClick={() => setIsNotOnboardableModal({
+                              isOpen: true,
+                              descriptionKey: row.blacklisted ? 'blacklistDescription' : 'description'
+                            })}
                             data-testid="not-onboardable-info-btn"
                             style={{
                               display: 'inline-flex',
@@ -297,17 +338,17 @@ const NewInitiativesTabContent = ({
       )}
 
       <DialogComponent
-        open={isNotOnboardableModalOpen}
+        open={isNotOnboardableModal.isOpen}
         titleId="not-onboardable-dialog-title"
         title={t('pages.initiativesList.notOnboardableModal.title')}
-        description={t('pages.initiativesList.notOnboardableModal.description')}
+        description={t(`pages.initiativesList.notOnboardableModal.${isNotOnboardableModal.descriptionKey}`)}
         closeLabel={t('actions.okClose')}
-        onClose={() => setIsNotOnboardableModalOpen(false)}
+        onClose={() => setIsNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
         dataTestId="not-onboardable-modal"
         actions={
           <Button
             variant="contained"
-            onClick={() => setIsNotOnboardableModalOpen(false)}
+            onClick={() => setIsNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
             data-testid="not-onboardable-modal-close-btn"
           >
             {t('actions.okClose')}
