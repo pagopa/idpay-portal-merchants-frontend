@@ -81,7 +81,8 @@ export default function InvoiceDetail({
   const isPostponeBtnVisible =
     statusBatch === CREATED_STATUS &&
     itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.APPROVED &&
-    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REJECTED;
+    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REJECTED &&
+    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REVOKED;
 
   const postponeButton: DetailDrawerProps['buttons'] = useMemo(
     () =>

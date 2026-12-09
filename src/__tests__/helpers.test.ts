@@ -335,6 +335,7 @@ describe('isReversableOrEditable', () => {
     REJECTED: 'REJECTED',
     SUSPENDED: 'SUSPENDED',
     APPROVED: 'APPROVED',
+    REVOKED: 'REVOKED',
   } as const;
 
   test('returns true for INVOICED and non-APPROVED batch', () => {
@@ -360,6 +361,15 @@ describe('isReversableOrEditable', () => {
       isReversableOrEditable({
         status: StatusEnum.REWARDED,
         rewardBatchTrxStatus: RewardBatchTrxStatusEnum.APPROVED,
+      })
+    ).toBe(false);
+  });
+
+  test('returns false when rewardBatchTrxStatus is REVOKED', () => {
+    expect(
+      isReversableOrEditable({
+        status: StatusEnum.REWARDED,
+        rewardBatchTrxStatus: RewardBatchTrxStatusEnum.REVOKED,
       })
     ).toBe(false);
   });

@@ -14,6 +14,8 @@ const getStatus: any = (status: string) => {
       return { color: '#C4DCF5', label: 'Stornato', textColor: '#17324D' };
     case 'INVOICED':
       return { color: '#E1F5FE', label: 'Preso in carico', textColor: '#215C76' };
+    case 'REVOKED':
+      return { color: '#FFFFFF', label: 'Decaduta', textColor: '#17324D', variantChip: 'outlined' };
     case 'CAPTURED':
       return { color: theme.palette.error.extraLight as string, label: 'Da rimborsare' };
     case 'AUTHORIZED':

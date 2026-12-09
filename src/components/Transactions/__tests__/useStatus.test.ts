@@ -52,6 +52,15 @@ describe('useStatus', () => {
     });
   });
 
+  it('returns correct config for REVOKED', () => {
+    const result = getStatus('REVOKED');
+    expect(result).toEqual({
+      color: '#FFE0E0',
+      label: 'Decaduta',
+      textColor: '#761F1F',
+    });
+  });
+
   it('returns correct config for CAPTURED', () => {
     const result = getStatus('CAPTURED');
     expect(result).toEqual({

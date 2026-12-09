@@ -49,9 +49,9 @@ import { ShopCard } from './ShopCard';
 type StatusEnum = RewardBatchDTO['status'];
 const APPROVING_STATUS: StatusEnum = 'APPROVING';
 
-const filterByStatusOptionsList = Object.values(RewardBatchTrxStatus).filter(
-  (el) => el !== RewardBatchTrxStatus.TO_CHECK
-);
+const filterByStatusOptionsList = Array.from(
+  new Set([...Object.values(RewardBatchTrxStatus), RewardBatchTrxStatus.REVOKED])
+).filter((el) => el !== RewardBatchTrxStatus.TO_CHECK);
 interface RouteParams {
   initiative_id: string;
   batch_id: string;

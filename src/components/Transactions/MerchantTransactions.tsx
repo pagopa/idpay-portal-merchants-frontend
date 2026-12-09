@@ -93,6 +93,7 @@ const MerchantTransactions = ({
     { value: 'CANCELLED', label: t('enums.discountStatus.cancelled') },
     { value: 'REWARDED', label: t('enums.discountStatus.rewarded') },
     { value: 'INVOICED', label: t('enums.discountStatus.invoiced') },
+    { value: 'REVOKED', label: t('enums.discountStatus.revoked') },
   ];
 
   const StatusChip = ({ status }: any) => {
@@ -103,6 +104,7 @@ const MerchantTransactions = ({
         colorChip={chipItem?.color}
         sizeChip="small"
         textColorChip={chipItem?.textColor}
+        variantChip={chipItem.variantChip}
       />
     );
   };

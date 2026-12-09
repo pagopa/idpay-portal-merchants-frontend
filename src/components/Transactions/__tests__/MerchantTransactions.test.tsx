@@ -138,6 +138,7 @@ describe('MerchantTransactions', () => {
     expect(screen.queryByTestId('empty-list')).not.toBeInTheDocument();
   });
 
+
   it('renders empty list when no transactions exist', () => {
     renderComponent({ transactions: [] });
     expect(screen.getByTestId('empty-list')).toBeInTheDocument();
