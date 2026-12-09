@@ -3,7 +3,7 @@ import '@testing-library/jest-dom';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { renderWithContext } from '../../../utils/__tests__/test-utils';
-import { Data } from '../helpers';
+import { InitiativeResponse } from '../../../api/generated/merchants/data-contracts';
 import NewInitiativesTabContent from '../NewInitiativesTabContent';
 
 const buildProps = (
@@ -11,7 +11,7 @@ const buildProps = (
 ) => ({
   isLoading: false,
   isError: false,
-  initiatives: [] as Array<Data>,
+  initiatives: [] as Array<InitiativeResponse>,
   order: 'asc' as const,
   orderBy: 'initiativeName',
   onRequestSort: jest.fn(),
@@ -60,11 +60,9 @@ describe('NewInitiativesTabContent', () => {
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-1',
           initiativeName: 'Bonus Decoder',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'ONBOARDABLE',
         },
       ],
@@ -85,11 +83,9 @@ describe('NewInitiativesTabContent', () => {
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-1',
           initiativeName: 'Bonus Decoder',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'ONBOARDABLE',
         },
       ],
@@ -107,11 +103,9 @@ describe('NewInitiativesTabContent', () => {
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-1',
           initiativeName: 'Bonus Decoder',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'ONBOARDABLE',
         },
       ],
@@ -125,17 +119,58 @@ describe('NewInitiativesTabContent', () => {
     expect(screen.queryByText('sorted ascending')).not.toBeInTheDocument();
   });
 
+  test('renders fallback dash when organizationName is empty or whitespace', () => {
+    const props = buildProps({
+      initiatives: [
+        {
+          initiativeId: 'initiative-1',
+          initiativeName: 'Bonus Decoder',
+          organizationName: '   ',
+          onboardStatus: 'ONBOARDABLE',
+        },
+      ],
+    });
+
+    renderWithContext(<NewInitiativesTabContent {...props} />);
+
+    expect(screen.getByText('-')).toBeInTheDocument();
+  });
+
+  test('renders status chip for non-blacklisted and blacklisted initiatives', () => {
+    const props = buildProps({
+      initiatives: [
+        {
+          initiativeId: 'initiative-1',
+          initiativeName: 'Bonus Decoder',
+          organizationName: 'MIMIT',
+          onboardStatus: 'ONBOARDABLE',
+          blacklisted: false,
+        },
+        {
+          initiativeId: 'initiative-2',
+          initiativeName: 'Bonus Blacklisted',
+          organizationName: 'MIMIT',
+          onboardStatus: 'NOT_ONBOARDABLE',
+          blacklisted: true,
+        },
+      ],
+    });
+
+    renderWithContext(<NewInitiativesTabContent {...props} />);
+
+    expect(screen.getByText('enums.initiativeStatus.notOnboarded')).toBeInTheDocument();
+    expect(screen.getByText('enums.initiativeStatus.blacklisted')).toBeInTheDocument();
+  });
+
   test('handles ONBOARDABLE row actions', () => {
     const onAdhere = jest.fn();
 
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-1',
           initiativeName: 'Bonus Decoder',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'ONBOARDABLE',
         },
       ],
@@ -151,17 +186,36 @@ describe('NewInitiativesTabContent', () => {
     });
   });
 
+  test('passes empty strings to onAdhere when initiativeId and initiativeName are missing', () => {
+    const onAdhere = jest.fn();
+
+    const props = buildProps({
+      initiatives: [
+        {
+          onboardStatus: 'ONBOARDABLE',
+        },
+      ],
+      onAdhere,
+    });
+
+    renderWithContext(<NewInitiativesTabContent {...props} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'pages.initiativesList.actions.adhere' }));
+    expect(onAdhere).toHaveBeenCalledWith({
+      initiativeId: '',
+      initiativeName: '',
+    });
+  });
+
   test('renders disabled adhere action styles when adhere is disabled', () => {
     const onAdhere = jest.fn();
 
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-1',
           initiativeName: 'Bonus Decoder',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'ONBOARDABLE',
         },
       ],
@@ -186,12 +240,11 @@ describe('NewInitiativesTabContent', () => {
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-2',
           initiativeName: 'Bonus Prova',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'NOT_ONBOARDABLE',
+          blacklisted: false,
         },
       ],
     });
@@ -201,6 +254,9 @@ describe('NewInitiativesTabContent', () => {
     fireEvent.click(screen.getByTestId('not-onboardable-info-btn'));
     expect(screen.getByTestId('not-onboardable-modal')).toBeInTheDocument();
     expect(screen.getByText('pages.initiativesList.notOnboardableModal.title')).toBeInTheDocument();
+    expect(
+      screen.getByText('pages.initiativesList.notOnboardableModal.description')
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('actions.okClose'));
 
@@ -209,15 +265,36 @@ describe('NewInitiativesTabContent', () => {
     });
   });
 
+  test('shows blacklist description in modal for blacklisted NOT_ONBOARDABLE row', () => {
+    const props = buildProps({
+      initiatives: [
+        {
+          initiativeId: 'initiative-3',
+          initiativeName: 'Bonus Blacklisted',
+          organizationName: 'MIMIT',
+          onboardStatus: 'NOT_ONBOARDABLE',
+          blacklisted: true,
+        },
+      ],
+    });
+
+    renderWithContext(<NewInitiativesTabContent {...props} />);
+
+    fireEvent.click(screen.getByTestId('not-onboardable-info-btn'));
+    expect(screen.getByTestId('not-onboardable-modal')).toBeInTheDocument();
+    expect(screen.getByText('pages.initiativesList.notOnboardableModal.title')).toBeInTheDocument();
+    expect(
+      screen.getByText('pages.initiativesList.notOnboardableModal.blacklistDescription')
+    ).toBeInTheDocument();
+  });
+
   test('closes not-onboardable modal from footer action button', async () => {
     const props = buildProps({
       initiatives: [
         {
-          id: 0,
           initiativeId: 'initiative-2',
           initiativeName: 'Bonus Prova',
           organizationName: 'MIMIT',
-          status: '',
           onboardStatus: 'NOT_ONBOARDABLE',
         },
       ],
