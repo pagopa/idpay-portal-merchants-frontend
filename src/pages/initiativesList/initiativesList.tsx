@@ -212,6 +212,7 @@ const InitiativesList = () => {
 
       const mappedInitiativeList: Array<InitiativeResponse> = normalizeAvailableInitiatives(response).map<InitiativeResponse>(
         (item, index) => ({
+          ...item,
           initiativeId: (item as { initiativeId?: string }).initiativeId || '',
           initiativeName: (item as { initiativeName?: string }).initiativeName || '',
           organizationName: (item as { organizationName?: string }).organizationName || '',

@@ -128,7 +128,7 @@
         "adhere": "Aderisci"
       },
       "notOnboardableModal": {
-        "title": "Perche non posso aderire all'iniziativa?",
+        "title": "Perché non posso aderire all'iniziativa?",
         "description": "Non possiedi i codici ATECO necessari per aderire a questa iniziativa.",
         "blacklistDescription": "La tua attività non ha i requisiti per aderire a questa iniziativa."
       }
