@@ -5444,6 +5444,11 @@ components:
           enum:
             - ONBOARDABLE
             - NOT_ONBOARDABLE
+        blacklisted:
+          type: boolean
+          readOnly: true
+          description: Whether the current merchant matches an active blacklist entry for this initiative.
+          example: false
     ErrorDTO:
       type: object
       required:

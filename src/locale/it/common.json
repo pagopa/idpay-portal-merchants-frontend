@@ -76,7 +76,9 @@
     },
     "initiativeStatus": {
       "closed": "Terminata",
-      "published": "In corso"
+      "published": "In corso",
+      "notOnboarded": "Nuova",
+      "blacklisted": "Adesione non consentita"
     },
     "initiativesFilters": {
       "allInitiatives": "Tutte le iniziative",
@@ -120,16 +122,15 @@
       "onboarding": {
         "modalTitle": "Vuoi aderire a {{initiativeName}}?",
         "successTitle": "Hai aderito a {{initiativeName}}.",
-        "successMessage": "",
-        "errorTitle": "Non è stato possibile aderire all'iniziativa, riprova più tardi.",
-        "errorMessage": ""
+        "errorTitle": "Non è stato possibile aderire all'iniziativa, riprova più tardi."
       },
       "actions": {
         "adhere": "Aderisci"
       },
       "notOnboardableModal": {
-        "title": "Perche non posso aderire all'iniziativa?",
-        "description": "Non possiedi i codici ATECO necessari per aderire a questa iniziativa."
+        "title": "Perché non posso aderire all'iniziativa?",
+        "description": "Non possiedi i codici ATECO necessari per aderire a questa iniziativa.",
+        "blacklistDescription": "La tua attività non ha i requisiti per aderire a questa iniziativa."
       }
     },
     "posCatalog": {
