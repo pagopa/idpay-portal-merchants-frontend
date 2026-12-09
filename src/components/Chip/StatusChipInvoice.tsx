@@ -36,11 +36,6 @@ const statusMap: Record<
     textColor: '#17324D',
     variantChip: 'outlined',
   },
-  [RewardBatchTrxStatus.REVOKED]: {
-    label: 'Decaduta',
-    color: '#FFE0E0',
-    textColor: '#761F1F',
-  },
 };
 
 const StatusChipInvoice: React.FC<StatusChipProps> = ({ status }) => {
