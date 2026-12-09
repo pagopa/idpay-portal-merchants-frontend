@@ -91,7 +91,15 @@ export default function TransactionDetail({ itemValues, listItem, ...rest }: Pro
 
   const getStatusChip = () => {
     const chipItem = getStatus(itemValues.status);
-    return <CustomChip label={chipItem?.label} colorChip={chipItem?.color} sizeChip="small" />;
+    return (
+      <CustomChip
+        label={chipItem?.label}
+        colorChip={chipItem?.color}
+        sizeChip="small"
+        textColorChip={chipItem?.textColor}
+        variantChip={chipItem?.variantChip}
+      />
+    );
   };
   const showDownloadError = () => {
     setAlert({

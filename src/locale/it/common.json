@@ -72,7 +72,8 @@
       "invalidated": "Invalidato",
       "rejected": "Rifiutato",
       "rewarded": "Rimborso richiesto",
-      "refunded": "Stornato"
+      "refunded": "Stornato",
+      "revoked": "Decaduto"
     },
     "initiativeStatus": {
       "closed": "Terminata",
