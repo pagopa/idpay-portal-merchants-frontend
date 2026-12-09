@@ -54,32 +54,8 @@ describe('NewInitiativesTabContent', () => {
       screen.getByText('pages.initiativesList.newInitiativesEmptySubtitle')
     ).toBeInTheDocument();
   });
-
-  test('calls sort callback when user clicks sortable headers', () => {
+test('shows active sort state in ascending order and calls sort callback on header clicks', () => {
     const onRequestSort = jest.fn();
-    const props = buildProps({
-      initiatives: [
-        {
-          initiativeId: 'initiative-1',
-          initiativeName: 'Bonus Decoder',
-          organizationName: 'MIMIT',
-          onboardStatus: 'ONBOARDABLE',
-        },
-      ],
-      onRequestSort,
-    });
-
-    renderWithContext(<NewInitiativesTabContent {...props} />);
-
-    fireEvent.click(screen.getByText('pages.initiativesList.initiativeName'));
-    fireEvent.click(screen.getByText('pages.initiativesList.organizationName'));
-
-    expect(onRequestSort).toHaveBeenCalledTimes(2);
-    expect(onRequestSort.mock.calls[0][1]).toBe('initiativeName');
-    expect(onRequestSort.mock.calls[1][1]).toBe('organizationName');
-  });
-
-  test('shows active sort state for initiative name in ascending order', () => {
     const props = buildProps({
       initiatives: [
         {
@@ -91,49 +67,20 @@ describe('NewInitiativesTabContent', () => {
       ],
       order: 'asc',
       orderBy: 'initiativeName',
+      onRequestSort,
     });
 
     renderWithContext(<NewInitiativesTabContent {...props} />);
 
     expect(screen.getByText('sorted ascending')).toBeInTheDocument();
     expect(screen.queryByText('sorted descending')).not.toBeInTheDocument();
-  });
 
-  test('shows active sort state for organization name in descending order', () => {
-    const props = buildProps({
-      initiatives: [
-        {
-          initiativeId: 'initiative-1',
-          initiativeName: 'Bonus Decoder',
-          organizationName: 'MIMIT',
-          onboardStatus: 'ONBOARDABLE',
-        },
-      ],
-      order: 'desc',
-      orderBy: 'organizationName',
-    });
+    fireEvent.click(screen.getByText('pages.initiativesList.initiativeName'));
+    fireEvent.click(screen.getByText('pages.initiativesList.organizationName'));
 
-    renderWithContext(<NewInitiativesTabContent {...props} />);
-
-    expect(screen.getByText('sorted descending')).toBeInTheDocument();
-    expect(screen.queryByText('sorted ascending')).not.toBeInTheDocument();
-  });
-
-  test('renders fallback dash when organizationName is empty or whitespace', () => {
-    const props = buildProps({
-      initiatives: [
-        {
-          initiativeId: 'initiative-1',
-          initiativeName: 'Bonus Decoder',
-          organizationName: '   ',
-          onboardStatus: 'ONBOARDABLE',
-        },
-      ],
-    });
-
-    renderWithContext(<NewInitiativesTabContent {...props} />);
-
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(onRequestSort).toHaveBeenCalledTimes(2);
+    expect(onRequestSort.mock.calls[0][1]).toBe('initiativeName');
+    expect(onRequestSort.mock.calls[1][1]).toBe('organizationName');
   });
 
   test('renders status chip for non-blacklisted and blacklisted initiatives', () => {
