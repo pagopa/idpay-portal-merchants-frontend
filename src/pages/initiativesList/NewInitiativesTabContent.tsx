@@ -26,8 +26,6 @@ import DialogComponent from '../../components/Dialog/DialogComponent';
 import { InitiativeResponse } from '../../api/generated/merchants/data-contracts';
 import { Data, EnhancedTableProps } from './helpers';
 
-type StatusEnum = "notOnboarded" | "blacklisted"
-
 type notOnboardableModalProps = {
   isOpen: boolean;
   descriptionKey: string;
@@ -36,7 +34,7 @@ type notOnboardableModalProps = {
 type Props = {
   isLoading: boolean;
   isError: boolean;
-  initiatives: Array<InitiativeResponse & { blacklisted?: boolean }>;
+  initiatives: Array<InitiativeResponse>;
   order: EnhancedTableProps['order'];
   orderBy: EnhancedTableProps['orderBy'];
   onRequestSort: EnhancedTableProps['onRequestSort'];
@@ -44,7 +42,7 @@ type Props = {
   isAdhereDisabled?: boolean;
 };
 
-const statusChipMap: Record<StatusEnum, (t: TFunction<"translation", undefined>) => React.JSX.Element> = {
+const statusChipMap: Record<string, (t: TFunction<"translation", undefined>) => React.JSX.Element> = {
   notOnboarded: (t) => <Chip
     sx={{ fontSize: '14px' }}
     label={t('enums.initiativeStatus.notOnboarded')}
@@ -129,7 +127,7 @@ const NewInitiativesTabContent = ({
   isAdhereDisabled = false,
 }: Props) => {
   const { t } = useScopedTranslation();
-  const [isNotOnboardableModal, setIsNotOnboardableModal] = useState<notOnboardableModalProps>({
+  const [notOnboardableModal, setNotOnboardableModal] = useState<notOnboardableModalProps>({
     isOpen: false,
     descriptionKey: 'description'
   });
@@ -276,9 +274,9 @@ const NewInitiativesTabContent = ({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setIsNotOnboardableModal({
+                            onClick={() => setNotOnboardableModal({
                               isOpen: true,
-                              descriptionKey: row.blacklisted ? 'blacklistDescription' : 'description'
+                              descriptionKey: row?.blacklisted ? 'blacklistDescription' : 'description'
                             })}
                             data-testid="not-onboardable-info-btn"
                             style={{
@@ -338,17 +336,17 @@ const NewInitiativesTabContent = ({
       )}
 
       <DialogComponent
-        open={isNotOnboardableModal.isOpen}
+        open={notOnboardableModal.isOpen}
         titleId="not-onboardable-dialog-title"
         title={t('pages.initiativesList.notOnboardableModal.title')}
-        description={t(`pages.initiativesList.notOnboardableModal.${isNotOnboardableModal.descriptionKey}`)}
+        description={t(`pages.initiativesList.notOnboardableModal.${notOnboardableModal.descriptionKey}`)}
         closeLabel={t('actions.okClose')}
-        onClose={() => setIsNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
+        onClose={() => setNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
         dataTestId="not-onboardable-modal"
         actions={
           <Button
             variant="contained"
-            onClick={() => setIsNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
+            onClick={() => setNotOnboardableModal(prev => ({ ...prev, isOpen: false }))}
             data-testid="not-onboardable-modal-close-btn"
           >
             {t('actions.okClose')}
