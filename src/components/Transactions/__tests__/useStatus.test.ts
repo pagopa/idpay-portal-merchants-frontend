@@ -55,9 +55,10 @@ describe('useStatus', () => {
   it('returns correct config for REVOKED', () => {
     const result = getStatus('REVOKED');
     expect(result).toEqual({
-      color: '#FFE0E0',
+      color: '#FFFFFF',
       label: 'Decaduta',
-      textColor: '#761F1F',
+      textColor: '#17324D',
+      variantChip: 'outlined',
     });
   });
 
