@@ -20,6 +20,11 @@ export default function CustomChip({
       backgroundColor: colorChip,
       color: textColorChip,
     },
+    [`&.MuiChip-outlined`]: {
+      backgroundColor: colorChip,
+      color: textColorChip,
+      borderColor: textColorChip,
+    },
   });
   return <StyledChip label={label} size={sizeChip} variant={variantChip} />;
 }

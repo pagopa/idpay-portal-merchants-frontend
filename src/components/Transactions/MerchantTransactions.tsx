@@ -93,7 +93,10 @@ const MerchantTransactions = ({
     { value: 'CANCELLED', label: t('enums.discountStatus.cancelled') },
     { value: 'REWARDED', label: t('enums.discountStatus.rewarded') },
     { value: 'INVOICED', label: t('enums.discountStatus.invoiced') },
-    { value: 'REVOKED', label: t('enums.discountStatus.revoked') },
+    {
+      value: 'REVOKED',
+      label: t('enums.discountStatus.revoked', { defaultValue: 'Decaduta' }),
+    },
   ];
 
   const StatusChip = ({ status }: any) => {
