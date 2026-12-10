@@ -44,6 +44,7 @@ import { trackAnalyticsInputChange } from '../../../services/analyticsService';
 import { FranchisePointOfSaleDTO } from '../../../api/generated/merchants/data-contracts';
 import { MerchantDetailDTO } from '../../../api/generated/merchants/data-contracts';
 import { ENABLED_DOWNLOAD_STATUSES } from '../../../utils/constants';
+import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
 import { ShopCard } from './ShopCard';
 
 type StatusEnum = RewardBatchDTO['status'];
@@ -59,6 +60,7 @@ interface RouteParams {
 
 const ShopDetails: React.FC = () => {
   const { t } = useScopedTranslation();
+  const currentInitiative = useCurrentInitiative();
   const { initiative_id, batch_id } = useParams<RouteParams>();
   const [store, setStore] = useState({} as RewardBatchDTO);
   const [merchantDetail, setMerchantDetail] = useState<MerchantDetailDTO | null>(null);
@@ -268,7 +270,7 @@ const ShopDetails: React.FC = () => {
           </ButtonNaked>
           <Breadcrumbs aria-label="breadcrumb" sx={{ marginBottom: '3px', marginRight: '8px' }}>
             <Typography color="text.primary" variant="body2">
-              {'Bonus Elettrodomestici'}
+              {currentInitiative?.initiativeName ?? ''}
             </Typography>
             <Typography color="text.primary" variant="body2" fontWeight="600">
               {'...'}

@@ -80,6 +80,12 @@ jest.mock('../../../../hooks/useAlert', () => ({
   }),
 }));
 
+jest.mock('../../../../hooks/useCurrentInitiative', () => ({
+  useCurrentInitiative: () => ({
+    initiativeName: 'Iniziativa Test',
+  }),
+}));
+
 jest.mock('../../../../services/analyticsService', () => ({
   trackAnalyticsInputChange: jest.fn(),
 }));
@@ -211,7 +217,7 @@ describe('ShopDetails', () => {
 
     expect(screen.getByText('actions.back')).toBeInTheDocument();
     expect(screen.getByText('actions.back')).toBeInTheDocument();
-    expect(screen.getByText('Bonus Elettrodomestici')).toBeInTheDocument();
+    expect(screen.getByText('Iniziativa Test')).toBeInTheDocument();
     expect(screen.getByText('pages.refundRequests.storeDetails.exportCSV')).toBeInTheDocument();
     expect(screen.getByTestId('download-csv-button-test')).toHaveProperty('disabled', false);
     fireEvent.click(screen.getByText('actions.back'));
