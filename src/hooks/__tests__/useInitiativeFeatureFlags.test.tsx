@@ -35,9 +35,29 @@ describe('useInitiativeFeatureFlags', () => {
     expect(result.current.showRevokedStatus).toBe(false);
   });
 
-  it('falls back to true when initiative config key is missing', () => {
+  it('falls back to false when initiative config key is missing', () => {
     mockUseScopedTranslation.mockReturnValue({
       t: () => 'features.showRevokedStatus',
+    });
+
+    const { result } = renderHook(() => useInitiativeFeatureFlags());
+
+    expect(result.current.showRevokedStatus).toBe(false);
+  });
+
+  it('resolves showRevokedStatus from string values', () => {
+    mockUseScopedTranslation.mockReturnValue({
+      t: () => 'TRUE',
+    });
+
+    const { result } = renderHook(() => useInitiativeFeatureFlags());
+
+    expect(result.current.showRevokedStatus).toBe(true);
+  });
+
+  it('falls back to false when config returns a non-boolean/non-string value', () => {
+    mockUseScopedTranslation.mockReturnValue({
+      t: () => 1,
     });
 
     const { result } = renderHook(() => useInitiativeFeatureFlags());

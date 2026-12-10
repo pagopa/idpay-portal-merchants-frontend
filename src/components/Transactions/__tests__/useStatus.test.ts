@@ -50,6 +50,10 @@ describe('useStatus', () => {
     expect(getStatus(status)).toEqual(expected);
   });
 
+  it('returns placeholder config for REVOKED when showRevokedStatus is false', () => {
+    expect(getStatus('REVOKED', { showRevokedStatus: false })).toEqual(DEFAULT_STATUS_RESULT);
+  });
+
   it('returns default config for unknown status', () => {
     expect(getStatus('UNKNOWN_STATUS')).toEqual(DEFAULT_STATUS_RESULT);
   });

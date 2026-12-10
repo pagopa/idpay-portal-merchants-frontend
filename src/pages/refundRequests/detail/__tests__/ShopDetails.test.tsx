@@ -12,6 +12,7 @@ const mockHandleChange = jest.fn();
 const mockReplace = jest.fn();
 const mockGoBack = jest.fn();
 let mockFormikOnSubmit: (() => void) | undefined;
+let mockCurrentInitiative: { initiativeName?: string } | undefined = { initiativeName: 'Iniziativa Test' };
 let mockFormikValues = {
   status: '',
   pointOfSaleId: '',
@@ -87,9 +88,7 @@ jest.mock('../../../../hooks/useInitiativeFeatureFlags', () => ({
 }));
 
 jest.mock('../../../../hooks/useCurrentInitiative', () => ({
-  useCurrentInitiative: () => ({
-    initiativeName: 'Iniziativa Test',
-  }),
+  useCurrentInitiative: () => mockCurrentInitiative,
 }));
 
 jest.mock('../../../../services/analyticsService', () => ({
@@ -182,6 +181,7 @@ describe('ShopDetails', () => {
   (useAppSelector as jest.Mock).mockReturnValue([{ initiativeId: 'initiative-1' }]);
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCurrentInitiative = { initiativeName: 'Iniziativa Test' };
     mockShowRevokedStatus = true;
     mockJWT = 'merchant-1';
     mockFormikValues = {
@@ -458,6 +458,25 @@ describe('ShopDetails', () => {
     );
   });
 
+  it('keeps state spread when clearing refundUploadSuccess', async () => {
+    mockHistoryLocation = {
+      key: 'history-key',
+      state: { store: { id: 'batch-1' }, refundUploadSuccess: true, extraFlag: 'keep-me' },
+    };
+
+    renderComponent();
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith({
+        ...mockHistoryLocation,
+        state: {
+          ...mockHistoryLocation.state,
+          refundUploadSuccess: undefined,
+        },
+      })
+    );
+  });
+
   it('should not clear refundUploadSuccess when state flag is absent', async () => {
     mockHistoryLocation = {
       key: 'history-key',
@@ -695,6 +714,15 @@ describe('ShopDetails', () => {
     renderComponent();
 
     expect(await screen.findByTestId('status-test')).toHaveTextContent('AUTHORIZED');
+  });
+
+  it('renders empty initiative breadcrumb when current initiative is undefined', async () => {
+    mockCurrentInitiative = undefined;
+
+    renderComponent();
+
+    expect(await screen.findByText('...')).toBeInTheDocument();
+    expect(screen.queryByText('Iniziativa Test')).not.toBeInTheDocument();
   });
 
   it('should refresh batch data when invoice drawer is closed', async () => {
