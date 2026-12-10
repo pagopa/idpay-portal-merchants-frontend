@@ -245,6 +245,7 @@ const NewInitiativesTabContent = ({
                       <TableCell align="right">
                         {row.onboardStatus === 'ONBOARDABLE' ? (
                           <Box
+                            aria-label={t('pages.initiativesList.actions.adhere')}
                             component="button"
                             type="button"
                             disabled={isAdhereDisabled}
@@ -273,6 +274,7 @@ const NewInitiativesTabContent = ({
                           </Box>
                         ) : (
                           <button
+                            aria-label='info'
                             type="button"
                             onClick={() => setNotOnboardableModal({
                               isOpen: true,
