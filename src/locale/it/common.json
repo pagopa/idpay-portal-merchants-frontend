@@ -415,7 +415,7 @@
     },
     "reportExport": {
       "title": "Esporta report",
-      "subtitle": "Esporta le transazioni del Bonus Elettrodomestici in base ai criteri selezionati.",
+      "subtitle": "Esporta le transazioni di {{initiativeName}} in base ai criteri selezionati.",
       "form": {
         "title": "Seleziona i parametri di esportazione",
         "subtitle": "Imposta i criteri di ricerca per generare il report delle transazioni. Puoi selezionare le date a partire da ieri, con un range massimo consentito di 90 giorni.",
