@@ -74,10 +74,16 @@ jest.mock('../../../../services/merchantService', () => ({
 }));
 
 const mockSetAlert = jest.fn();
+let mockShowRevokedStatus = true;
 jest.mock('../../../../hooks/useAlert', () => ({
   useAlert: () => ({
     setAlert: mockSetAlert,
   }),
+}));
+
+jest.mock('../../../../hooks/useInitiativeFeatureFlags', () => ({
+  __esModule: true,
+  default: () => ({ showRevokedStatus: mockShowRevokedStatus }),
 }));
 
 jest.mock('../../../../hooks/useCurrentInitiative', () => ({
@@ -176,6 +182,7 @@ describe('ShopDetails', () => {
   (useAppSelector as jest.Mock).mockReturnValue([{ initiativeId: 'initiative-1' }]);
   beforeEach(() => {
     jest.clearAllMocks();
+    mockShowRevokedStatus = true;
     mockJWT = 'merchant-1';
     mockFormikValues = {
       status: '',
@@ -609,6 +616,25 @@ describe('ShopDetails', () => {
       'status',
       'CONSULTABLE'
     );
+  });
+
+  it('should exclude REVOKED from selectable statuses when feature flag is disabled', async () => {
+    mockShowRevokedStatus = false;
+    renderComponent();
+
+    await waitFor(() =>
+      expect(getMerchantPointOfSalesWithTransactions).toHaveBeenCalled()
+    );
+
+    const statusSelect = screen.getByTestId('status-test');
+    const combobox = statusSelect.querySelector('[role="combobox"]');
+    expect(combobox).toBeInTheDocument();
+
+    fireEvent.mouseDown(combobox!);
+
+    const options = await screen.findAllByRole('option');
+    const revokedOption = options.find((item) => item.getAttribute('data-value') === 'REVOKED');
+    expect(revokedOption).toBeUndefined();
   });
 
   it('should render empty status value when no status is selected', async () => {

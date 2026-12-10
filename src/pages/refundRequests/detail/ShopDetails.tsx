@@ -108,13 +108,17 @@ const ShopDetails: React.FC = () => {
   );
 
   const filterByStatusOptionsList = useMemo(
-    () =>
-      Array.from(
-        new Set([
-          ...Object.values(RewardBatchTrxStatus),
-          ...(showRevokedStatus ? [RewardBatchTrxStatus.REVOKED] : []),
-        ])
-      ).filter((el) => el !== RewardBatchTrxStatus.TO_CHECK),
+    () => {
+      const availableStatuses = Object.values(RewardBatchTrxStatus).filter(
+        (el) => el !== RewardBatchTrxStatus.TO_CHECK
+      );
+
+      if (!showRevokedStatus) {
+        return availableStatuses.filter((el) => el !== RewardBatchTrxStatus.REVOKED);
+      }
+
+      return Array.from(new Set([...availableStatuses, RewardBatchTrxStatus.REVOKED]));
+    },
     [showRevokedStatus]
   );
 
