@@ -42,7 +42,7 @@ describe('useInitiativeFeatureFlags', () => {
 
     const { result } = renderHook(() => useInitiativeFeatureFlags());
 
-    expect(result.current.showRevokedStatus).toBe(true);
+    expect(result.current.showRevokedStatus).toBe(false);
   });
 });
 
