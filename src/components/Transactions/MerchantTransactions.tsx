@@ -24,6 +24,7 @@ import CustomChip from '../Chip/CustomChip';
 import { PointOfSaleTransactionProcessedDTO } from '../../api/generated/merchants/data-contracts';
 import { useAlert } from '../../hooks/useAlert';
 import useScopedTranslation from '../../hooks/useScopedTranslation';
+import useInitiativeFeatureFlags from '../../hooks/useInitiativeFeatureFlags';
 import { getInitiativeProductLabel } from '../../utils/initiativeProductLabel';
 import { trackAnalyticsInputChange } from '../../services/analyticsService';
 import TransactionDataTable from './TransactionDataTable';
@@ -55,6 +56,7 @@ const MerchantTransactions = ({
 }: MerchantTransactionsProps) => {
   const { alert, setAlert } = useAlert();
   const { t, initiativeNamespace } = useScopedTranslation();
+  const { showRevokedStatus } = useInitiativeFeatureFlags();
   const [rows, setRows] = useState<Array<PointOfSaleTransactionProcessedDTO>>([]);
   const [rowDetail, setRowDetail] = useState<Array<PointOfSaleTransactionProcessedDTO>>([]);
   const [drawerOpened, setDrawerOpened] = useState<boolean>(false);
@@ -93,14 +95,18 @@ const MerchantTransactions = ({
     { value: 'CANCELLED', label: t('enums.discountStatus.cancelled') },
     { value: 'REWARDED', label: t('enums.discountStatus.rewarded') },
     { value: 'INVOICED', label: t('enums.discountStatus.invoiced') },
-    {
-      value: 'REVOKED',
-      label: t('enums.discountStatus.revoked', { defaultValue: 'Decaduta' }),
-    },
+    ...(showRevokedStatus
+      ? [
+          {
+            value: 'REVOKED',
+            label: t('enums.discountStatus.revoked', { defaultValue: 'Decaduta' }),
+          },
+        ]
+      : []),
   ];
 
   const StatusChip = ({ status }: any) => {
-    const chipItem = getStatus(status);
+    const chipItem = getStatus(status, { showRevokedStatus });
     return (
       <CustomChip
         label={chipItem?.label}
@@ -383,6 +389,7 @@ const MerchantTransactions = ({
         title="Dettaglio transazione"
         itemValues={rowDetail}
         listItem={listItemDetail}
+        showRevokedStatus={showRevokedStatus}
       />
     </Box>
   );

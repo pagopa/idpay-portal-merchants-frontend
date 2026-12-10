@@ -11,5 +11,8 @@
       "refundRequestsStore",
       "modifyDocument",
       "reverse"
-    ]
+    ],
+    "features": {
+      "showRevokedStatus": false
+    }
   }

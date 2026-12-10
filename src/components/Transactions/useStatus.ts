@@ -4,7 +4,13 @@ import { RewardBatchDTO } from '../../api/generated/merchants/data-contracts';
 
 type StatusEnum = RewardBatchDTO['status'];
 
-const getStatus: any = (status: string) => {
+type GetStatusOptions = {
+  showRevokedStatus?: boolean;
+};
+
+const getStatus: any = (status: string, options: GetStatusOptions = {}) => {
+  const { showRevokedStatus = true } = options;
+
   switch (status) {
     case 'REWARDED':
       return { color: '#E1F4E1', label: 'Rimborso richiesto', textColor: '#224021' };
@@ -15,7 +21,9 @@ const getStatus: any = (status: string) => {
     case 'INVOICED':
       return { color: '#E1F5FE', label: 'Preso in carico', textColor: '#215C76' };
     case 'REVOKED':
-      return { color: '#FFFFFF', label: 'Decaduta', textColor: '#17324D', variantChip: 'outlined' };
+      return showRevokedStatus
+        ? { color: '#FFFFFF', label: 'Decaduta', textColor: '#17324D', variantChip: 'outlined' }
+        : { color: theme.palette.action.disabled as string, label: MISSING_DATA_PLACEHOLDER };
     case 'CAPTURED':
       return { color: theme.palette.error.extraLight as string, label: 'Da rimborsare' };
     case 'AUTHORIZED':

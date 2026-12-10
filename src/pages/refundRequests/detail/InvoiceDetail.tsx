@@ -8,6 +8,7 @@ import { postponeTransaction } from '../../../services/merchantService';
 import { openInvoiceFile } from '../../../services/invoiceService';
 import { MISSING_DATA_PLACEHOLDER } from '../../../utils/constants';
 import { getEndOfNextMonth } from '../../../utils/formatUtils';
+import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
 import StatusChipInvoice from '../../../components/Chip/StatusChipInvoice';
 import { RewardBatchTrxStatus } from '../../../api/generated/merchants/data-contracts';
 import { useAlert } from '../../../hooks/useAlert';
@@ -27,13 +28,13 @@ import { RewardBatchDTO } from '../../../api/generated/merchants/data-contracts'
 type StatusEnum = RewardBatchDTO['status'];
 const CREATED_STATUS: StatusEnum = 'CREATED';
 const MISSING_FILE_DOC_NUMBER_PLACEHOLDER = '-';
-import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
 
 type Props = DetailDrawerProps & {
   itemValues: Record<string, any>;
   listItem: Array<any>;
   onSuccess?: () => void;
   onCloseDrawer?: () => void;
+  showRevokedStatus?: boolean;
 };
 
 export default function InvoiceDetail({
@@ -41,6 +42,7 @@ export default function InvoiceDetail({
   listItem,
   onSuccess,
   onCloseDrawer,
+  showRevokedStatus = false,
   isOpen,
   setIsOpen,
   ...rest
@@ -249,7 +251,10 @@ export default function InvoiceDetail({
           >
             Stato
           </Typography>
-          <StatusChipInvoice status={itemValues?.rewardBatchTrxStatus} />
+          <StatusChipInvoice
+            status={itemValues?.rewardBatchTrxStatus}
+            showRevokedStatus={showRevokedStatus}
+          />
         </Box>
         {[RewardBatchTrxStatus.SUSPENDED, RewardBatchTrxStatus.REJECTED].includes(
           itemValues.rewardBatchTrxStatus

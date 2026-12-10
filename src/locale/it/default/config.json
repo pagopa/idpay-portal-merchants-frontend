@@ -14,6 +14,9 @@
         "modifyDocument",
         "reverse"
     ],
+    "features": {
+        "showRevokedStatus": false
+    },
     "regex": {
         "iban": "^IT\\d{2}[A-Z]\\d{5}\\d{5}[A-Z0-9]{12}$",
         "ibanHolder": "^.{3,70}$",

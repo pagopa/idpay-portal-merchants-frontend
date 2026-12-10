@@ -1,9 +1,11 @@
 import React from 'react';
+import { MISSING_DATA_PLACEHOLDER } from '../../utils/constants';
 import { RewardBatchTrxStatus } from '../../api/generated/merchants/data-contracts';
 import CustomChip, { Props as CustomChipProps } from './CustomChip';
 
 type StatusChipProps = {
   status: RewardBatchTrxStatus;
+  showRevokedStatus?: boolean;
 };
 
 const statusMap: Record<
@@ -38,8 +40,17 @@ const statusMap: Record<
   },
 };
 
-const StatusChipInvoice: React.FC<StatusChipProps> = ({ status }) => {
-  const chipItem = statusMap[status] || { label: status, color: '#E0E0E0', variantChip: 'filled' };
+const StatusChipInvoice: React.FC<StatusChipProps> = ({ status, showRevokedStatus = false }) => {
+  const isRevokedHidden = status === RewardBatchTrxStatus.REVOKED && !showRevokedStatus;
+
+  const chipItem = isRevokedHidden
+    ? {
+        label: MISSING_DATA_PLACEHOLDER,
+        color: '#E0E0E0',
+        variantChip: 'filled' as const,
+      }
+    : statusMap[status] || { label: status, color: '#E0E0E0', variantChip: 'filled' as const };
+
   return (
     <CustomChip
       label={chipItem.label}
