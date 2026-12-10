@@ -20,8 +20,8 @@ export const useInitiativeFeatureFlags = (): { showRevokedStatus: boolean } => {
   const { t } = useScopedTranslation({ fileName: 'config' });
 
   const showRevokedStatus = parseBooleanFlag(
-    t('features.showRevokedStatus', { defaultValue: true as any }),
-    true,
+    t('features.showRevokedStatus', { defaultValue: false as any }),
+    false,
     'features.showRevokedStatus'
   );
 
