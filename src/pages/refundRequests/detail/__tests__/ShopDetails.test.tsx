@@ -12,6 +12,7 @@ const mockHandleChange = jest.fn();
 const mockReplace = jest.fn();
 const mockGoBack = jest.fn();
 let mockFormikOnSubmit: (() => void) | undefined;
+let mockCurrentInitiative: { initiativeName?: string } | undefined = { initiativeName: 'Iniziativa Test' };
 let mockFormikValues = {
   status: '',
   pointOfSaleId: '',
@@ -74,10 +75,20 @@ jest.mock('../../../../services/merchantService', () => ({
 }));
 
 const mockSetAlert = jest.fn();
+let mockShowRevokedStatus = true;
 jest.mock('../../../../hooks/useAlert', () => ({
   useAlert: () => ({
     setAlert: mockSetAlert,
   }),
+}));
+
+jest.mock('../../../../hooks/useInitiativeFeatureFlags', () => ({
+  __esModule: true,
+  default: () => ({ showRevokedStatus: mockShowRevokedStatus }),
+}));
+
+jest.mock('../../../../hooks/useCurrentInitiative', () => ({
+  useCurrentInitiative: () => mockCurrentInitiative,
 }));
 
 jest.mock('../../../../services/analyticsService', () => ({
@@ -170,6 +181,8 @@ describe('ShopDetails', () => {
   (useAppSelector as jest.Mock).mockReturnValue([{ initiativeId: 'initiative-1' }]);
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCurrentInitiative = { initiativeName: 'Iniziativa Test' };
+    mockShowRevokedStatus = true;
     mockJWT = 'merchant-1';
     mockFormikValues = {
       status: '',
@@ -211,7 +224,7 @@ describe('ShopDetails', () => {
 
     expect(screen.getByText('actions.back')).toBeInTheDocument();
     expect(screen.getByText('actions.back')).toBeInTheDocument();
-    expect(screen.getByText('Bonus Elettrodomestici')).toBeInTheDocument();
+    expect(screen.getByText('Iniziativa Test')).toBeInTheDocument();
     expect(screen.getByText('pages.refundRequests.storeDetails.exportCSV')).toBeInTheDocument();
     expect(screen.getByTestId('download-csv-button-test')).toHaveProperty('disabled', false);
     fireEvent.click(screen.getByText('actions.back'));
@@ -445,6 +458,25 @@ describe('ShopDetails', () => {
     );
   });
 
+  it('keeps state spread when clearing refundUploadSuccess', async () => {
+    mockHistoryLocation = {
+      key: 'history-key',
+      state: { store: { id: 'batch-1' }, refundUploadSuccess: true, extraFlag: 'keep-me' },
+    };
+
+    renderComponent();
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith({
+        ...mockHistoryLocation,
+        state: {
+          ...mockHistoryLocation.state,
+          refundUploadSuccess: undefined,
+        },
+      })
+    );
+  });
+
   it('should not clear refundUploadSuccess when state flag is absent', async () => {
     mockHistoryLocation = {
       key: 'history-key',
@@ -605,6 +637,25 @@ describe('ShopDetails', () => {
     );
   });
 
+  it('should exclude REVOKED from selectable statuses when feature flag is disabled', async () => {
+    mockShowRevokedStatus = false;
+    renderComponent();
+
+    await waitFor(() =>
+      expect(getMerchantPointOfSalesWithTransactions).toHaveBeenCalled()
+    );
+
+    const statusSelect = screen.getByTestId('status-test');
+    const combobox = statusSelect.querySelector('[role="combobox"]');
+    expect(combobox).toBeInTheDocument();
+
+    fireEvent.mouseDown(combobox!);
+
+    const options = await screen.findAllByRole('option');
+    const revokedOption = options.find((item) => item.getAttribute('data-value') === 'REVOKED');
+    expect(revokedOption).toBeUndefined();
+  });
+
   it('should render empty status value when no status is selected', async () => {
     mockFormikValues = {
       status: '',
@@ -663,6 +714,15 @@ describe('ShopDetails', () => {
     renderComponent();
 
     expect(await screen.findByTestId('status-test')).toHaveTextContent('AUTHORIZED');
+  });
+
+  it('renders empty initiative breadcrumb when current initiative is undefined', async () => {
+    mockCurrentInitiative = undefined;
+
+    renderComponent();
+
+    expect(await screen.findByText('...')).toBeInTheDocument();
+    expect(screen.queryByText('Iniziativa Test')).not.toBeInTheDocument();
   });
 
   it('should refresh batch data when invoice drawer is closed', async () => {

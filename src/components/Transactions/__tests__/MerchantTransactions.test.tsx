@@ -29,11 +29,17 @@ jest.mock('../../../redux/hooks', () => ({
 }));
 
 const mockSetAlert = jest.fn();
+let mockShowRevokedStatus = true;
 jest.mock('../../../hooks/useAlert', () => ({
   useAlert: () => ({
     alert: { isOpen: false },
     setAlert: mockSetAlert,
   }),
+}));
+
+jest.mock('../../../hooks/useInitiativeFeatureFlags', () => ({
+  __esModule: true,
+  default: () => ({ showRevokedStatus: mockShowRevokedStatus }),
 }));
 
 jest.mock('../useStatus', () => jest.fn());
@@ -119,12 +125,25 @@ describe('MerchantTransactions', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockShowRevokedStatus = true;
     mockTransactionDataTableProps = undefined;
     mockedGetStatus.mockImplementation((status) => ({
       label: status,
       color: 'green',
       textColor: 'white',
     }));
+  });
+
+  it('excludes REVOKED from selectable statuses when feature flag is disabled', async () => {
+    mockShowRevokedStatus = false;
+    renderComponent();
+
+    const statusSelect = screen.getByTestId('filterStatus-select');
+    fireEvent.mouseDown((statusSelect.parentElement ?? statusSelect) as HTMLElement);
+
+    await waitFor(() => {
+      expect(screen.queryByText('enums.discountStatus.revoked')).not.toBeInTheDocument();
+    });
   });
 
   it('renders data table when transactions exist', () => {
@@ -137,6 +156,7 @@ describe('MerchantTransactions', () => {
     expect(screen.getByText('REWARDED')).toBeInTheDocument();
     expect(screen.queryByTestId('empty-list')).not.toBeInTheDocument();
   });
+
 
   it('renders empty list when no transactions exist', () => {
     renderComponent({ transactions: [] });
