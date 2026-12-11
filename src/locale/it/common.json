@@ -347,7 +347,7 @@
     },
     "refundRequests": {
       "title": "Richieste di rimborso",
-      "subtitle": "Invia i rimborsi dei tuoi punti vendita.",
+      "subtitle": "Invia i rimborsi dei tuoi punti vendita. Completa l’operazione il prima possibile per garantire il rimborso di tutte le transazioni idonee.",
       "sendRequests": "Invia",
       "noData": "Nessun dato disponibile",
       "rewardBatchSentSuccess": "Lotto inviato con successo",
