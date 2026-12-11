@@ -72,11 +72,14 @@
       "invalidated": "Invalidato",
       "rejected": "Rifiutato",
       "rewarded": "Rimborso richiesto",
-      "refunded": "Stornato"
+      "refunded": "Stornato",
+      "revoked": "Decaduta"
     },
     "initiativeStatus": {
       "closed": "Terminata",
-      "published": "In corso"
+      "published": "In corso",
+      "notOnboarded": "Nuova",
+      "blacklisted": "Adesione non consentita"
     },
     "initiativesFilters": {
       "allInitiatives": "Tutte le iniziative",
@@ -120,16 +123,15 @@
       "onboarding": {
         "modalTitle": "Vuoi aderire a {{initiativeName}}?",
         "successTitle": "Hai aderito a {{initiativeName}}.",
-        "successMessage": "",
-        "errorTitle": "Non è stato possibile aderire all'iniziativa, riprova più tardi.",
-        "errorMessage": ""
+        "errorTitle": "Non è stato possibile aderire all'iniziativa, riprova più tardi."
       },
       "actions": {
         "adhere": "Aderisci"
       },
       "notOnboardableModal": {
-        "title": "Perche non posso aderire all'iniziativa?",
-        "description": "Non possiedi i codici ATECO necessari per aderire a questa iniziativa."
+        "title": "Perché non posso aderire all'iniziativa?",
+        "description": "Non possiedi i codici ATECO necessari per aderire a questa iniziativa.",
+        "blacklistDescription": "La tua attività non ha i requisiti per aderire a questa iniziativa."
       }
     },
     "posCatalog": {
@@ -413,7 +415,7 @@
     },
     "reportExport": {
       "title": "Esporta report",
-      "subtitle": "Esporta le transazioni del Bonus Elettrodomestici in base ai criteri selezionati.",
+      "subtitle": "Esporta le transazioni di {{initiativeName}} in base ai criteri selezionati.",
       "form": {
         "title": "Seleziona i parametri di esportazione",
         "subtitle": "Imposta i criteri di ricerca per generare il report delle transazioni. Puoi selezionare le date a partire da ieri, con un range massimo consentito di 90 giorni.",

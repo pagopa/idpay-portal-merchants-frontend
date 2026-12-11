@@ -44,14 +44,13 @@ import { trackAnalyticsInputChange } from '../../../services/analyticsService';
 import { FranchisePointOfSaleDTO } from '../../../api/generated/merchants/data-contracts';
 import { MerchantDetailDTO } from '../../../api/generated/merchants/data-contracts';
 import { ENABLED_DOWNLOAD_STATUSES } from '../../../utils/constants';
+import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
+import useInitiativeFeatureFlags from '../../../hooks/useInitiativeFeatureFlags';
 import { ShopCard } from './ShopCard';
 
 type StatusEnum = RewardBatchDTO['status'];
 const APPROVING_STATUS: StatusEnum = 'APPROVING';
 
-const filterByStatusOptionsList = Object.values(RewardBatchTrxStatus).filter(
-  (el) => el !== RewardBatchTrxStatus.TO_CHECK
-);
 interface RouteParams {
   initiative_id: string;
   batch_id: string;
@@ -59,6 +58,8 @@ interface RouteParams {
 
 const ShopDetails: React.FC = () => {
   const { t } = useScopedTranslation();
+  const { showRevokedStatus } = useInitiativeFeatureFlags();
+  const currentInitiative = useCurrentInitiative();
   const { initiative_id, batch_id } = useParams<RouteParams>();
   const [store, setStore] = useState({} as RewardBatchDTO);
   const [merchantDetail, setMerchantDetail] = useState<MerchantDetailDTO | null>(null);
@@ -104,6 +105,21 @@ const ShopDetails: React.FC = () => {
       suspendedAmountCents: store?.suspendedAmountCents || 0,
     }),
     [store]
+  );
+
+  const filterByStatusOptionsList = useMemo(
+    () => {
+      const availableStatuses = Object.values(RewardBatchTrxStatus).filter(
+        (el) => el !== RewardBatchTrxStatus.TO_CHECK
+      );
+
+      if (!showRevokedStatus) {
+        return availableStatuses.filter((el) => el !== RewardBatchTrxStatus.REVOKED);
+      }
+
+      return Array.from(new Set([...availableStatuses, RewardBatchTrxStatus.REVOKED]));
+    },
+    [showRevokedStatus]
   );
 
   const formik = useFormik<any>({
@@ -268,7 +284,7 @@ const ShopDetails: React.FC = () => {
           </ButtonNaked>
           <Breadcrumbs aria-label="breadcrumb" sx={{ marginBottom: '3px', marginRight: '8px' }}>
             <Typography color="text.primary" variant="body2">
-              {'Bonus Elettrodomestici'}
+              {currentInitiative?.initiativeName ?? ''}
             </Typography>
             <Typography color="text.primary" variant="body2" fontWeight="600">
               {'...'}
@@ -419,13 +435,15 @@ const ShopDetails: React.FC = () => {
                 }}
                 size="small"
                 renderValue={(selected) =>
-                  selected ? <StatusChipInvoice status={selected} /> : ''
+                  selected ? (
+                    <StatusChipInvoice status={selected} showRevokedStatus={showRevokedStatus} />
+                  ) : ''
                 }
                 disabled={stores?.length === 0}
               >
                 {filterByStatusOptionsList?.map((item) => (
                   <MenuItem key={item} value={item}>
-                    <StatusChip status={item} />
+                    <StatusChip status={item} showRevokedStatus={showRevokedStatus} />
                   </MenuItem>
                 ))}
               </Select>

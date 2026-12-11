@@ -1565,6 +1565,7 @@ paths:
               - CANCELLED
               - REFUNDED
               - INVOICED
+              - REVOKED
         - name: productGtin
           in: query
           required: false
@@ -1836,10 +1837,14 @@ paths:
           $ref: '#/components/responses/PUT_initiative_onboarding_400_Response'
         '401':
           $ref: '#/components/responses/PUT_initiative_onboarding_401_Response'
+        '403':
+          $ref: '#/components/responses/PUT_initiative_onboarding_403_Response'
         '429':
           $ref: '#/components/responses/PUT_initiative_onboarding_429_Response'
         '500':
           $ref: '#/components/responses/PUT_initiative_onboarding_500_Response'
+        '503':
+          $ref: '#/components/responses/PUT_initiative_onboarding_503_Response'
   /initiatives/{initiativeId}/statistics:
     get:
       tags:
@@ -2714,7 +2719,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/TransactionErrorDTO"
               example:
-                code: INVALID_REQUEST
+                code: PAYMENT_INVALID_REQUEST
                 message: Something went wrong handling request
         "401":
           description: Authentication failed
@@ -2725,7 +2730,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/TransactionErrorDTO"
               example:
-                code: TOO_MANY_REQUESTS
+                code: PAYMENT_TOO_MANY_REQUESTS
                 message: Too many requests
         "500":
           description: Generic error
@@ -2734,7 +2739,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/TransactionErrorDTO"
               example:
-                code: GENERIC_ERROR
+                code: PAYMENT_GENERIC_ERROR
                 message: An error occurred during file reading
   /initiatives/{initiativeId}/reward-batches/{rewardBatchId}/approved/download:
     get:
@@ -3973,6 +3978,9 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorDTO'
+          example:
+            code: MERCHANT_ADHESION_NOT_ALLOWED_BLACKLIST
+            message: La tua attività non ha i requisiti per aderire a questa iniziativa
 
     PUT_initiative_onboarding_404_Response:
       description: Iniziativa non trovata
@@ -4030,6 +4038,18 @@ components:
       headers:
         Access-Control-Allow-Origin:
           $ref: '#/components/headers/Access-Control-Allow-Origin'
+    PUT_initiative_onboarding_503_Response:
+      description: Merchant eligibility verification temporarily unavailable
+      headers:
+        Access-Control-Allow-Origin:
+          $ref: '#/components/headers/Access-Control-Allow-Origin'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDTO'
+          example:
+            code: MERCHANT_ELIGIBILITY_UNAVAILABLE
+            message: Impossibile raggiungere il server per verificare l’adesione. Riprova più tardi.
   headers:
     X-Transaction-Revision:
       description: The transaction revision after the operation
@@ -4338,6 +4358,7 @@ components:
             - CANCELLED
             - REFUNDED
             - INVOICED
+            - REVOKED
           description: "ENG: Status of the transaction - IT: Stato della transazione"
         splitPayment:
           type: boolean
@@ -4389,6 +4410,7 @@ components:
         - SUSPENDED
         - APPROVED
         - REJECTED
+        - REVOKED
     MerchantDetailDTO:
       type: object
       properties:
@@ -4624,6 +4646,7 @@ components:
             - PAYMENT_INVALID_REQUEST
             - PAYMENT_STATUS_NOT_VALID
             - PAYMENT_TRANSACTION_VERSION_PENDING
+            - PAYMENT_INVOICE_NOT_FOUND
           description: '"ENG: Error code:<br> PAYMENT_NOT_FOUND_OR_EXPIRED: transaction not found or expired<br> PAYMENT_TRANSACTION_EXPIRED: transaction expired<br> PAYMENT_INITIATIVE_NOT_FOUND: initiative not found<br> PAYMENT_INITIATIVE_INVALID_DATE: initiative invalid date<br> PAYMENT_INITIATIVE_NOT_DISCOUNT: initiative is not of discount type<br> PAYMENT_ALREADY_AUTHORIZED: transaction already authorized<br> PAYMENT_ALREADY_CANCELLED: transaction already cancelled<br> PAYMENT_BUDGET_EXHAUSTED: budget exhausted<br> PAYMENT_GENERIC_REJECTED: generic rejected error (transaction rejected)<br> PAYMENT_TOO_MANY_REQUESTS: too many request, retry<br> PAYMENT_GENERIC_ERROR: application error (connection microservice error)<br> PAYMENT_USER_SUSPENDED: the user has been suspended on the initiative<br> PAYMENT_USER_NOT_ONBOARDED: user not onboarded<br> PAYMENT_USER_UNSUBSCRIBED: user unsubscribed<br> PAYMENT_ALREADY_ASSIGNED:  transaction already assigned<br> PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS: operation on transaction not allowed due to status<br> PAYMENT_NOT_ALLOWED_MISMATCHED_MERCHANT: operation on transaction not allowed due to merchant mismatched<br> PAYMENT_USER_NOT_ASSOCIATED: user not associated to the transaction<br> PAYMENT_DELETE_NOT_ALLOWED_FOR_TRX_STATUS: cancellation of transaction not allowed due to status<br> PAYMENT_UNRELATE_NOT_ALLOWED_FOR_TRX_STATUS: unrelate transaction not allowed due to status<br> PAYMENT_AMOUNT_NOT_VALID: amount of transaction not valid<br> PAYMENT_MERCHANT_NOT_ONBOARDED: the merchant is not onboarded<br> PAYMENT_INVALID_REQUEST: request validation error<br> PAYMENT_STATUS_NOT_VALID: transaction status not valid<br> PAYMENT_TRANSACTION_VERSION_PENDING: The transaction version is actually locked<br> IT: Codice di errore<br> PAYMENT_NOT_FOUND_OR_EXPIRED: transazione non trovata oppure scaduta<br> PAYMENT_TRANSACTION_EXPIRED: transazione scaduta<br> PAYMENT_INITIATIVE_NOT_FOUND: iniziativa non trovata<br> PAYMENT_INITIATIVE_INVALID_DATE: iniziativa con data invalida<br> PAYMENT_INITIATIVE_NOT_DISCOUNT: iniziativa non è di tipo a sconto<br> PAYMENT_ALREADY_AUTHORIZED: transazione già autorizzata<br> PAYMENT_ALREADY_CANCELLED: transazione già cancellata<br> PAYMENT_BUDGET_EXHAUSTED: budget esaurito<br> PAYMENT_GENERIC_REJECTED: errore generico, transazione rigettata<br> PAYMENT_TOO_MANY_REQUESTS: troppe richieste, riprovare<br> PAYMENT_GENERIC_ERROR: errore generico (errore nella connessione ad un microservizio)<br> PAYMENT_USER_SUSPENDED: l''utente è stato sospeso dall''iniziativa<br> PAYMENT_USER_NOT_ONBOARDED: utente non onboardato all''iniziativa<br> PAYMENT_USER_UNSUBSCRIBED: utente disiscritto dall''iniziativa<br> PAYMENT_ALREADY_ASSIGNED:  transazione già assegnata<br> PAYMENT_NOT_ALLOWED_FOR_TRX_STATUS: transazione non consentita a causa dello stato della transazione<br> PAYMENT_NOT_ALLOWED_MISMATCHED_MERCHANT: transazione non consentita a causa della mancata corrispondenza del merchant<br> PAYMENT_USER_NOT_ASSOCIATED: utente non associato alla transazione<br> PAYMENT_DELETE_NOT_ALLOWED_FOR_TRX_STATUS: annullamento della transazione non consentito a causa dello stato della transazione<br> PAYMENT_UNRELATE_NOT_ALLOWED_FOR_TRX_STATUS: disassociazione non consentita a causa dello stato della transazione<br> PAYMENT_AMOUNT_NOT_VALID: importo nella transazione non valido<br> PAYMENT_MERCHANT_NOT_ONBOARDED: il merchant non è onboardato<br> PAYMENT_INVALID_REQUEST: errore di validazione della richiesta<br> PAYMENT_STATUS_NOT_VALID: stato della transazione non valido"<br> PAYMENT_TRANSACTION_VERSION_PENDING: La versione del contatore è attualmente bloccata'
         message:
           type: string
@@ -5048,6 +5071,7 @@ components:
             - CANCELLED
             - REFUNDED
             - INVOICED
+            - REVOKED
         channel:
           type: string
           description: 'ENG: Channel from which the transaction takes place - IT: Canale da cui avviene la transazione'
@@ -5277,6 +5301,7 @@ components:
             - REWARD_BATCH_PREVIOUS_NOT_SENT
             - REWARD_BATCH_SENT_NOT_PERMITTED
             - REWARD_BATCH_TRANSACTION_POSTPONE_LIMIT_EXCEEDED
+            - REWARD_BATCH_NOT_ALLOWED_MISMATCHED_MERCHANT
           description: |-
             "ENG: Error code: REWARD_BATCH_NOT_FOUND: Reward Batch not found,
              REWARD_BATCH_INVALID_REQUEST: Something went wrong handling request,
@@ -5419,6 +5444,11 @@ components:
           enum:
             - ONBOARDABLE
             - NOT_ONBOARDABLE
+        blacklisted:
+          type: boolean
+          readOnly: true
+          description: Whether the current merchant matches an active blacklist entry for this initiative.
+          example: false
     ErrorDTO:
       type: object
       required:
