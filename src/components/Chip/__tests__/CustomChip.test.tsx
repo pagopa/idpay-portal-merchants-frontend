@@ -59,7 +59,7 @@ describe('CustomChip', () => {
     const labelElement = screen.getByText(customColorProps.label);
   });
 
-  it('should NOT apply custom colors when variant is "outlined"', () => {
+  it('should apply custom colors when variant is "outlined"', () => {
     const customColorProps = {
       label: 'Outlined Chip',
       variantChip: 'outlined' as const,
@@ -74,7 +74,9 @@ describe('CustomChip', () => {
     );
 
     const chipElement = screen.getByText(customColorProps.label).closest('.MuiChip-root');
-    expect(chipElement).not.toHaveClass('MuiChip-filled');
-    expect(chipElement).not.toHaveStyle('background-color: #ff0000');
+    expect(chipElement).toHaveClass('MuiChip-outlined');
+    expect(chipElement).toHaveStyle('background-color: #ff0000');
+    expect(chipElement).toHaveStyle('color: #ffffff');
+    expect(chipElement).toHaveStyle('border-color: #ffffff');
   });
 });

@@ -55,7 +55,9 @@ const InitiativeExportReportPage = () => {
           <Box sx={{ display: 'grid', gridColumn: 'span 10' }}>
             <TitleBox
               title={t('pages.reportExport.title')}
-              subTitle={t('pages.reportExport.subtitle')}
+              subTitle={t('pages.reportExport.subtitle', {
+                initiativeName: initiative?.initiativeName ?? '',
+              })}
               mbTitle={2}
               mtTitle={2}
               mbSubTitle={5}

@@ -5,9 +5,10 @@ import { useHistory, useLocation, useParams } from 'react-router-dom';
 import useScopedTranslation from '../../../hooks/useScopedTranslation';
 import routes from '../../../routes';
 import { postponeTransaction } from '../../../services/merchantService';
-import { getMerchantsApi } from '../../../api/MerchantsApiClient';
+import { openInvoiceFile } from '../../../services/invoiceService';
 import { MISSING_DATA_PLACEHOLDER } from '../../../utils/constants';
 import { getEndOfNextMonth } from '../../../utils/formatUtils';
+import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
 import StatusChipInvoice from '../../../components/Chip/StatusChipInvoice';
 import { RewardBatchTrxStatus } from '../../../api/generated/merchants/data-contracts';
 import { useAlert } from '../../../hooks/useAlert';
@@ -27,13 +28,13 @@ import { RewardBatchDTO } from '../../../api/generated/merchants/data-contracts'
 type StatusEnum = RewardBatchDTO['status'];
 const CREATED_STATUS: StatusEnum = 'CREATED';
 const MISSING_FILE_DOC_NUMBER_PLACEHOLDER = '-';
-import { useCurrentInitiative } from '../../../hooks/useCurrentInitiative';
 
 type Props = DetailDrawerProps & {
   itemValues: Record<string, any>;
   listItem: Array<any>;
   onSuccess?: () => void;
   onCloseDrawer?: () => void;
+  showRevokedStatus?: boolean;
 };
 
 export default function InvoiceDetail({
@@ -41,6 +42,7 @@ export default function InvoiceDetail({
   listItem,
   onSuccess,
   onCloseDrawer,
+  showRevokedStatus = false,
   isOpen,
   setIsOpen,
   ...rest
@@ -81,7 +83,8 @@ export default function InvoiceDetail({
   const isPostponeBtnVisible =
     statusBatch === CREATED_STATUS &&
     itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.APPROVED &&
-    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REJECTED;
+    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REJECTED &&
+    itemValues?.rewardBatchTrxStatus !== RewardBatchTrxStatus.REVOKED;
 
   const postponeButton: DetailDrawerProps['buttons'] = useMemo(
     () =>
@@ -186,45 +189,7 @@ export default function InvoiceDetail({
   const handleDownloadFile = async (selectedTransaction: any) => {
     setLoading(true);
     try {
-      const response = await getMerchantsApi().downloadInvoiceFile(
-        initiative_id,
-        selectedTransaction?.pointOfSaleId,
-        selectedTransaction?.trxId
-      );
-      const invoiceUrl = response.invoiceUrl;
-
-      const res = await fetch(invoiceUrl, {
-        method: 'GET',
-      });
-
-      if (!res.ok) {
-        throw new Error('Errore nel recupero del file');
-      }
-
-      const ext = selectedTransaction?.invoiceData?.filename?.split('.').pop()?.toLowerCase() || '';
-
-      let mimeFromExt = '';
-      if (ext === 'pdf') {
-        mimeFromExt = 'application/pdf';
-      } else if (ext === 'xml') {
-        mimeFromExt = 'application/xml';
-      } else {
-        throw new Error('Errore nel recupero del file');
-      }
-
-      const blob = await res.blob();
-      const file = new Blob([blob], { type: mimeFromExt });
-
-      const url = URL.createObjectURL(file);
-
-      const pdfWindow = window.open(url, '_blank');
-      if (pdfWindow) {
-        setTimeout(() => {
-          // eslint-disable-next-line functional/immutable-data
-          pdfWindow.document.title = selectedTransaction?.invoiceData?.filename;
-        }, 100);
-      }
-
+      await openInvoiceFile(initiative_id, selectedTransaction);
       setLoading(false);
     } catch (error) {
       setAlert({
@@ -286,7 +251,10 @@ export default function InvoiceDetail({
           >
             Stato
           </Typography>
-          <StatusChipInvoice status={itemValues?.rewardBatchTrxStatus} />
+          <StatusChipInvoice
+            status={itemValues?.rewardBatchTrxStatus}
+            showRevokedStatus={showRevokedStatus}
+          />
         </Box>
         {[RewardBatchTrxStatus.SUSPENDED, RewardBatchTrxStatus.REJECTED].includes(
           itemValues.rewardBatchTrxStatus

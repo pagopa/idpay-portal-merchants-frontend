@@ -395,6 +395,31 @@ describe('TransactionDetail', () => {
     expect(screen.queryByTestId('change-file-btn')).not.toBeInTheDocument();
   });
 
+  it('does NOT show edit/reverse actions for REVOKED while keeping invoice details visible', () => {
+    const itemValues = {
+      id: 'TRX-7B',
+      status: 'INVOICED',
+      rewardBatchTrxStatus: 'REVOKED',
+      invoiceFile: { filename: 'invoice-7b.pdf', docNumber: 'DOC-7B' },
+    };
+
+    render(
+      <TransactionDetail
+        title="Dettaglio"
+        isOpen
+        setIsOpen={jest.fn()}
+        itemValues={itemValues}
+        listItem={[]}
+      />
+    );
+
+    expect(screen.queryByTestId('change-file-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('reverse-btn')).not.toBeInTheDocument();
+    expect(screen.getByText('Numero fattura')).toBeInTheDocument();
+    expect(screen.getByText('DOC-7B')).toBeInTheDocument();
+    expect(screen.getByText('invoice-7b.pdf')).toBeInTheDocument();
+  });
+
   it.each([
     ['TRX-8', { filename: 'invoice-8.pdf', docNumber: 'D8' }],
     ['TRX-9', null],

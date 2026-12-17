@@ -631,6 +631,29 @@ describe('Download File', () => {
 });
 
 describe('Postpone Transaction Logic', () => {
+  it('should hide postpone action when rewardBatchTrxStatus is REVOKED', () => {
+    (useLocation as jest.Mock).mockReturnValue(mockUseLocation);
+
+    const revokedValues = {
+      ...baseItemValues,
+      rewardBatchTrxStatus: 'REVOKED',
+    };
+
+    render(
+      <Provider store={store}>
+        <InvoiceDetail
+          title="Dettaglio transazione"
+          itemValues={revokedValues}
+          listItem={baseListItem}
+          isOpen={true}
+          setIsOpen={() => {}}
+        />
+      </Provider>
+    );
+
+    expect(screen.queryByTestId('next-month-btn')).not.toBeInTheDocument();
+  });
+
   it('should disable button when isNextMonthDisabled is true', async () => {
     const pastDate = new Date('2026-01-15');
 

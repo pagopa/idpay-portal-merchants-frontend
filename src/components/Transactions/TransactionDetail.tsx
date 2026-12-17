@@ -20,9 +20,15 @@ import getStatus from './useStatus';
 type Props = DetailDrawerProps & {
   itemValues: any;
   listItem: Array<any>;
+  showRevokedStatus?: boolean;
 };
 
-export default function TransactionDetail({ itemValues, listItem, ...rest }: Props) {
+export default function TransactionDetail({
+  itemValues,
+  listItem,
+  showRevokedStatus = false,
+  ...rest
+}: Props) {
   const { setAlert } = useAlert();
   const { storeId } = useStore();
   const history = useHistory();
@@ -90,8 +96,16 @@ export default function TransactionDetail({ itemValues, listItem, ...rest }: Pro
   );
 
   const getStatusChip = () => {
-    const chipItem = getStatus(itemValues.status);
-    return <CustomChip label={chipItem?.label} colorChip={chipItem?.color} sizeChip="small" />;
+    const chipItem = getStatus(itemValues.status, { showRevokedStatus });
+    return (
+      <CustomChip
+        label={chipItem?.label}
+        colorChip={chipItem?.color}
+        sizeChip="small"
+        textColorChip={chipItem?.textColor}
+        variantChip={chipItem?.variantChip}
+      />
+    );
   };
   const showDownloadError = () => {
     setAlert({

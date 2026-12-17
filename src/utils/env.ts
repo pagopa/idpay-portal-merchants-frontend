@@ -10,6 +10,7 @@ export const ENV = {
       .default('')
       .asString(),
     BONUS_DECODER: env.get('REACT_APP_INITIATIVE_ID_BONUS_DECODER').default('').asString(),
+    BONUS_VALORE: env.get('REACT_APP_INITIATIVE_ID_BONUS_VALORE').default('').asString(),
   },
   CONFIG: {
     HEADER: {

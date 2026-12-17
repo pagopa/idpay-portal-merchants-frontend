@@ -181,11 +181,16 @@ export const truncateString = (str?: string, maxLength: number = 40): string => 
 };
 
 export const isReversableOrEditable = (itemValues: any, batchStatus: any = undefined): boolean => {
+  const nonEditableRewardBatchStatuses = [
+    RewardBatchTrxStatusEnum.APPROVED,
+    RewardBatchTrxStatusEnum.REVOKED,
+  ];
+
   if (!batchStatus) {
     // PV page
     return (
       ['INVOICED', 'REWARDED'].includes(itemValues?.status) &&
-      ![RewardBatchTrxStatusEnum.APPROVED].includes(itemValues?.rewardBatchTrxStatus)
+      !nonEditableRewardBatchStatuses.includes(itemValues?.rewardBatchTrxStatus)
     );
   }
 
@@ -197,7 +202,7 @@ export const isReversableOrEditable = (itemValues: any, batchStatus: any = undef
     impossibleStatusCombination(itemValues, batchStatus) &&
     !['SENT', 'APPROVING'].includes(batchStatus) &&
     ['INVOICED', 'REWARDED'].includes(itemValues?.status) &&
-    ![RewardBatchTrxStatusEnum.APPROVED].includes(itemValues?.rewardBatchTrxStatus)
+    !nonEditableRewardBatchStatuses.includes(itemValues?.rewardBatchTrxStatus)
   );
 };
 

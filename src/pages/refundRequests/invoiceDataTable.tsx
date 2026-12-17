@@ -18,12 +18,13 @@ import {
   getMerchantTransactionsProcessed,
   GetMerchantTransactionsProcessedParams,
 } from '../../services/merchantService';
-import { getMerchantsApi } from '../../api/MerchantsApiClient';
+import { openInvoiceFile } from '../../services/invoiceService';
 import { MISSING_DATA_PLACEHOLDER, TYPE_TEXT } from '../../utils/constants';
 import { safeFormatDate } from '../../utils/formatUtils';
 import { useAlert } from '../../hooks/useAlert';
 import { MerchantTransactionsListDTO } from '../../api/generated/merchants/data-contracts';
 import { getInitiativeProductLabel } from '../../utils/initiativeProductLabel';
+import useInitiativeFeatureFlags from '../../hooks/useInitiativeFeatureFlags';
 
 import InvoiceDetail from './detail/InvoiceDetail';
 
@@ -77,6 +78,7 @@ const InvoiceDataTable = ({
   const { initiative_id, batch_id } = useParams<RouteParams>();
   const { alert, setAlert } = useAlert();
   const { t, initiativeNamespace } = useScopedTranslation();
+  const { showRevokedStatus } = useInitiativeFeatureFlags();
   const [isDownloading, setIsDownloading] = useState(false);
   const productLabel = getInitiativeProductLabel(initiativeNamespace);
 
@@ -101,45 +103,7 @@ const InvoiceDataTable = ({
   const downloadFile = async (selectedTransaction: any) => {
     try {
       setIsDownloading(true);
-
-      const response = await getMerchantsApi().downloadInvoiceFile(
-        initiative_id,
-        selectedTransaction?.pointOfSaleId,
-        selectedTransaction?.trxId
-      );
-      const invoiceUrl = response.invoiceUrl;
-
-      const res = await fetch(invoiceUrl, {
-        method: 'GET',
-      });
-
-      if (!res.ok) {
-        throw new Error('Errore nel recupero del file');
-      }
-
-      const ext = selectedTransaction?.invoiceData?.filename?.split('.').pop()?.toLowerCase() || '';
-
-      let mimeFromExt = '';
-      if (ext === 'pdf') {
-        mimeFromExt = 'application/pdf';
-      } else if (ext === 'xml') {
-        mimeFromExt = 'application/xml';
-      } else {
-        throw new Error('Errore nel recupero del file');
-      }
-
-      const blob = await res.blob();
-      const file = new Blob([blob], { type: mimeFromExt });
-
-      const url = URL.createObjectURL(file);
-
-      const pdfWindow = window.open(url, '_blank');
-      if (pdfWindow) {
-        setTimeout(() => {
-          // eslint-disable-next-line functional/immutable-data
-          pdfWindow.document.title = selectedTransaction?.invoiceData?.filename;
-        }, 100);
-      }
+      await openInvoiceFile(initiative_id, selectedTransaction);
     } catch (error) {
       setAlert({
         title: 'Errore download file',
@@ -267,7 +231,9 @@ const InvoiceDataTable = ({
       flex: 1.5,
       sortable: false,
       disableColumnMenu: true,
-      renderCell: (params: any) => <StatusChipInvoice status={params.value} />,
+      renderCell: (params: any) => (
+        <StatusChipInvoice status={params.value} showRevokedStatus={showRevokedStatus} />
+      ),
     },
     {
       field: 'actions',
@@ -380,6 +346,7 @@ const InvoiceDataTable = ({
           isOpen={drawerOpened}
           setIsOpen={handleToggleDrawer}
           onSuccess={loadTransactions}
+          showRevokedStatus={showRevokedStatus}
           title="Dettaglio transazione"
           itemValues={rowDetail}
           listItem={[
@@ -393,6 +360,12 @@ const InvoiceDataTable = ({
               label: productLabel,
               id: 'additionalProperties.productName',
               type: TYPE_TEXT.Text,
+            },
+            {
+              label: 'Codice GTIN/EAN',
+              id: 'additionalProperties.productGtin',
+              type: TYPE_TEXT.Text,
+              format: (val: any) => val || MISSING_DATA_PLACEHOLDER,
             },
             {
               label: 'Codice Fiscale Beneficiario',

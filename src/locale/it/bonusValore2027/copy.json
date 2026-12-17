@@ -1,0 +1,39 @@
+{
+  "commons": {
+    "title": "Bonus Valore",
+    "transactionsTableHeaders": {
+      "productName": "Prodotto",
+      "trxChargeDate": "Data e ora",
+      "fiscalCode": "Beneficiario",
+      "effectiveAmountCents": "Totale della spesa",
+      "rewardAmountCents": "Sconto applicato",
+      "authorizedAmountCents": "Importo autorizzato",
+      "status": "Stato"
+    }
+  },
+  "pages": {
+    "tos": {
+      "and": "e l’",
+      "backHome": "Torna alla home",
+      "linkPrivacy": "Informativa Privacy",
+      "linkTos": "Termini e condizioni d’uso",
+      "termsDescription": "Accedendo, accetti i",
+      "termsDescription2": "del servizio e confermi di aver letto l’",
+      "termsDescriptionChanged": "Recentemente abbiamo cambiato i",
+      "title": "Bonus Valore"
+    },
+    "initiativeOverview": {
+      "info": {
+        "button": "Scopri di più",
+        "description": "Lorem ipsum dolor sit amet consectetur adipiscing elit vero do. Non sunt ipsum quis proident et esse. Qui mollit at id est aliqua lorem. Id sunt et ex voluptate qui ea sunt. Occaecat ullamco sit quis laborum dignissimos.",
+        "message": "Lorem ipsum dolor sit amet consectetur adipiscing elit vero do. Non sunt ipsum quis proident et esse. Qui mollit at id est aliqua lorem. Id sunt et ex voluptate qui ea sunt. Occaecat ullamco sit quis laborum dignissimos.",
+        "title": "Cos'è Bonus Valore?"
+      }
+    },
+    "initiativesList": {
+      "onboardingModal": {
+        "description": "Il Bonus Valore è un contributo pubblico del Ministero della Cultura per chi ha ottenuto il diploma con un voto pari o superiore a 81/100. I tuoi clienti potranno usarlo nei punti vendita o online per acquistare libri, biglietti, corsi e altri prodotti culturali previsti dall’iniziativa. "
+      }
+    }
+  }
+}

@@ -20,6 +20,7 @@ const RewardBatchTrxStatusEnum = {
   SUSPENDED: 'SUSPENDED' as RewardBatchTrxStatus,
   APPROVED: 'APPROVED' as RewardBatchTrxStatus,
   REJECTED: 'REJECTED' as RewardBatchTrxStatus,
+  REVOKED: 'REVOKED' as RewardBatchTrxStatus,
 } as const;
 
 type RewardBatchTrxStatusEnum =
@@ -87,6 +88,19 @@ describe('StatusChipInvoice', () => {
       expect(chip).toHaveAttribute('data-color', '#FFE0E0');
       expect(chip).toHaveAttribute('data-text-color', '#761F1F');
       expect(chip).toHaveAttribute('data-size', 'small');
+    });
+
+    it('should hide REVOKED label when showRevokedStatus is disabled', () => {
+      render(
+        <StatusChipInvoice
+          status={RewardBatchTrxStatusEnum.REVOKED as any}
+          showRevokedStatus={false}
+        />
+      );
+
+      const chip = screen.getByTestId('custom-chip');
+      expect(chip).toHaveTextContent('-');
+      expect(chip).toHaveAttribute('data-color', '#E0E0E0');
     });
   });
 

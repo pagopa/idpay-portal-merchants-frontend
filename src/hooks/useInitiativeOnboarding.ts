@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { putMerchantOnboardingRequest } from '../services/merchantService';
 import { MIXPANEL_EVENTS, trackAnalyticsEvent } from '../services/analyticsService';
+import { useAlert } from './useAlert';
+import useScopedTranslation from './useScopedTranslation';
 
 export type InitiativeForOnboarding = {
   initiativeId: string;
@@ -8,42 +10,25 @@ export type InitiativeForOnboarding = {
   description?: string;
 };
 
-export type OnboardingAlertState = {
-  open: boolean;
-  severity: 'success' | 'error';
-  titleKey: string;
-  messageKey: string;
-  initiativeName?: string;
-};
-
-const INITIAL_ALERT_STATE: OnboardingAlertState = {
-  open: false,
-  severity: 'success',
-  titleKey: '',
-  messageKey: '',
-};
-
 export type UseInitiativeOnboardingResult = {
   modalOpen: boolean;
   selectedInitiative: InitiativeForOnboarding | null;
   isOnboardingLoading: boolean;
-  onboardingAlertState: OnboardingAlertState;
   openOnboardingModal: (initiative: InitiativeForOnboarding) => void;
   closeOnboardingModal: () => void;
   confirmOnboarding: () => Promise<void>;
-  closeOnboardingAlert: () => void;
 };
 
 export const useInitiativeOnboarding = (
   onSuccess?: (initiativeId: string) => void
 ): UseInitiativeOnboardingResult => {
+  const {t} = useScopedTranslation();
+  const {setAlert} = useAlert();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedInitiative, setSelectedInitiative] = useState<InitiativeForOnboarding | null>(
     null
   );
   const [isOnboardingLoading, setIsOnboardingLoading] = useState(false);
-  const [onboardingAlertState, setOnboardingAlertState] =
-    useState<OnboardingAlertState>(INITIAL_ALERT_STATE);
 
   const openOnboardingModal = useCallback((initiative: InitiativeForOnboarding) => {
     setSelectedInitiative(initiative);
@@ -65,41 +50,32 @@ export const useInitiativeOnboarding = (
       await putMerchantOnboardingRequest(selectedInitiative.initiativeId);
       trackAnalyticsEvent(MIXPANEL_EVENTS.BONUS_ACCEPTANCE_SUCCESS);
       closeOnboardingModal();
-      setOnboardingAlertState({
-        open: true,
+      setAlert({
+        isOpen: true,
         severity: 'success',
-        titleKey: 'pages.initiativesList.onboarding.successTitle',
-        messageKey: 'pages.initiativesList.onboarding.successMessage',
-        initiativeName: selectedInitiative.initiativeName,
+        title: t('pages.initiativesList.onboarding.successTitle', {initiativeName: selectedInitiative.initiativeName})
       });
       onSuccess?.(selectedInitiative.initiativeId);
     } catch {
       trackAnalyticsEvent(MIXPANEL_EVENTS.BONUS_ACCEPTANCE_DENIED);
       closeOnboardingModal();
-      setOnboardingAlertState({
-        open: true,
+      setAlert({
+        isOpen: true,
         severity: 'error',
-        titleKey: 'pages.initiativesList.onboarding.errorTitle',
-        messageKey: 'pages.initiativesList.onboarding.errorMessage',
+        title: t('pages.initiativesList.onboarding.errorTitle'),
       });
     } finally {
       setIsOnboardingLoading(false);
     }
   }, [selectedInitiative, closeOnboardingModal, onSuccess]);
 
-  const closeOnboardingAlert = useCallback(() => {
-    setOnboardingAlertState((prev) => ({ ...prev, open: false }));
-  }, []);
-
   return {
     modalOpen,
     selectedInitiative,
     isOnboardingLoading,
-    onboardingAlertState,
     openOnboardingModal,
     closeOnboardingModal,
     confirmOnboarding,
-    closeOnboardingAlert,
   };
 };
 

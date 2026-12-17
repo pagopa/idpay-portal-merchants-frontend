@@ -12,6 +12,7 @@ import {
 import { renderWithContext } from '../../../utils/__tests__/test-utils';
 import InitiativesList from '../initiativesList';
 import * as scopedTranslation from '../../../hooks/useScopedTranslation';
+import * as userPermissions from '../../../hooks/useUserPermissions';
 import italianTranslations from '../../../locale/it/common.json';
 
 jest.mock('../../../services/merchantService', () => {
@@ -28,6 +29,7 @@ const mockedGetMerchantInitiativesAvailable = jest.mocked(getMerchantInitiatives
 const mockedPutMerchantOnboardingRequest = jest.mocked(putMerchantOnboardingRequest);
 
 beforeEach(() => {
+  jest.restoreAllMocks();
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
   mockedGetMerchantInitiativesAvailable.mockReset();
@@ -282,36 +284,11 @@ describe('Test suite for initiativeList page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'pages.initiativesList.actions.adhere' }));
     fireEvent.click(screen.getByTestId('onboarding-confirm-btn'));
 
-    expect(await screen.findByTestId('alert')).toBeTruthy();
-    expect(screen.getByText('pages.initiativesList.onboarding.successTitle')).toBeTruthy();
-    expect(screen.getByTestId('merchant-initiatives-1').getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByTestId('merchant-initiatives-2').getAttribute('aria-selected')).toBe('false');
-    expect(mockedGetMerchantInitiativesAvailable).toHaveBeenCalledTimes(2);
-  });
-
-  test('Shows error toast after onboarding API rejects', async () => {
-    mockedGetMerchantInitiativesAvailable.mockResolvedValue({
-      content: [
-        {
-          initiativeId: '1',
-          initiativeName: 'Bonus Decoder',
-          organizationName: 'PagoPA',
-          onboardStatus: 'ONBOARDABLE',
-        },
-      ],
-    } as any);
-    mockedPutMerchantOnboardingRequest.mockRejectedValue(new Error('onboarding error'));
-
-    renderWithContext(<InitiativesList />, store);
-
-    fireEvent.click(screen.getByTestId('merchant-initiatives-2'));
-    await screen.findByText('Bonus Decoder');
-
-    fireEvent.click(screen.getByRole('button', { name: 'pages.initiativesList.actions.adhere' }));
-    fireEvent.click(screen.getByTestId('onboarding-confirm-btn'));
-
-    expect(await screen.findByTestId('alert')).toBeTruthy();
-    expect(screen.getByText('pages.initiativesList.onboarding.errorTitle')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByTestId('merchant-initiatives-1').getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByTestId('merchant-initiatives-2').getAttribute('aria-selected')).toBe('false');
+      expect(mockedGetMerchantInitiativesAvailable).toHaveBeenCalledTimes(2);
+    });
   });
 
   test('User sorts initiatives by name', async () => {
@@ -506,5 +483,43 @@ describe('Test suite for initiativeList page', () => {
     fireEvent.click(screen.getAllByTestId('initiative-btn-test')[0]);
 
     expect(history.location.pathname).toContain('/panoramica');
+  });
+
+  test('Disables new initiatives tab when INITIATIVE_NEW_TAB permission is disabled', () => {
+    jest.spyOn(userPermissions, 'useUserPermissions').mockReturnValue({
+      isActionDisabled: (key: string) => key === userPermissions.PERMISSION_KEYS.INITIATIVE_NEW_TAB,
+    } as any);
+
+    renderWithContext(<InitiativesList />, store);
+
+    const newInitiativesTab = screen.getByTestId('merchant-initiatives-2') as HTMLButtonElement;
+    expect(newInitiativesTab.disabled).toBe(true);
+  });
+
+  test('Disables adhere button when INITIATIVE_ADHERE permission is disabled', async () => {
+    jest.spyOn(userPermissions, 'useUserPermissions').mockReturnValue({
+      isActionDisabled: (key: string) => key === userPermissions.PERMISSION_KEYS.INITIATIVE_ADHERE,
+    } as any);
+
+    mockedGetMerchantInitiativesAvailable.mockResolvedValue({
+      content: [
+        {
+          initiativeId: '1',
+          initiativeName: 'Bonus Decoder',
+          organizationName: 'PagoPA',
+          onboardStatus: 'ONBOARDABLE',
+        },
+      ],
+    } as any);
+
+    renderWithContext(<InitiativesList />, store);
+
+    fireEvent.click(screen.getByTestId('merchant-initiatives-2'));
+    await screen.findByText('Bonus Decoder');
+
+    const adhereButton = screen.getByRole('button', {
+      name: 'pages.initiativesList.actions.adhere',
+    }) as HTMLButtonElement;
+    expect(adhereButton.disabled).toBe(true);
   });
 });
