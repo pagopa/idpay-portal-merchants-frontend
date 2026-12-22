@@ -15,6 +15,7 @@ const ANALYTICS_BASE_ROUTE = normalizeBaseRoute(process.env.PUBLIC_URL);
 const analyticsRoutes = [
   `${ANALYTICS_BASE_ROUTE}/:initiative_id/:pointOfSaleId/modifica-documento/:trxId/:fileDocNumber`,
   `${ANALYTICS_BASE_ROUTE}/:initiative_id/:pointOfSaleId/storna-transazione/:trxId`,
+  `${ANALYTICS_BASE_ROUTE}/:initiative_id/aggiornamento-inviato`,
   `${ANALYTICS_BASE_ROUTE}/:initiative_id/punti-vendita/:store_id`,
   `${ANALYTICS_BASE_ROUTE}/:initiative_id/richieste-di-rimborso/:batch_id`,
   `${ANALYTICS_BASE_ROUTE}/:initiative_id/utenti-segnalati/segnalazione-utenti`,

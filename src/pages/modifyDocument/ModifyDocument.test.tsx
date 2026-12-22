@@ -35,7 +35,6 @@ describe('ModifyDocument page', () => {
     expect(mockFileUploadAction).toHaveBeenCalledWith(
       expect.objectContaining({
         apiCall: expect.any(Function),
-        successStateKey: 'refundUploadSuccess',
         breadcrumbsLabel: 'Richieste di rimborso',
         manualLink: ENV.CONFIG.HEADER.OPERATION_MANUAL_LINK,
         i18nBlockKey: 'modifyDocument',
@@ -53,7 +52,6 @@ describe('ModifyDocument page', () => {
     expect(mockFileUploadAction).toHaveBeenCalledWith(
       expect.objectContaining({
         apiCall: expect.any(Function),
-        successStateKey: 'refundUploadSuccess',
         breadcrumbsLabel: 'Punti vendita',
         manualLink: ENV.CONFIG.HEADER.OPERATION_MANUAL_LINK,
         i18nBlockKey: 'modifyDocument',

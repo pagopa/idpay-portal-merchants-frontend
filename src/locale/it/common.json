@@ -456,7 +456,6 @@
     "manualLink": "Dubbi? Vai al manuale",
     "uploadFile": "Trascina qui il file .xml o .pdf della fattura da caricare o ",
     "uploadFileButton": "selezionalo dal tuo computer",
-    "refundSuccessUpload": "Richiesta inviata correttamente",
     "errors": {
       "requiredFileError": "Selezionare un file da caricare",
       "deniedSentError": "Non puoi modificare questo documento.",
@@ -483,7 +482,6 @@
     "uploadFileButton": "selezionalo dal tuo computer",
     "insertCreditNote": "Inserisci il numero della nota di credito",
     "creditNoteLabel": "Numero della nota di credito",
-    "refundSuccessUpload": "Richiesta inviata correttamente",
     "errors": {
       "requiredFileError": "Selezionare un file da caricare",
       "deniedSentError": "Non puoi modificare questo documento.",
