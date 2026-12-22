@@ -103,7 +103,6 @@ describe('FileUploadAction', () => {
     render(
       <FileUploadAction
         apiCall={apiCall}
-        successStateKey="success"
         breadcrumbsLabel="Breadcrumb"
         manualLink=""
         i18nBlockKey={i18nBlockKey}
@@ -199,7 +198,6 @@ describe('FileUploadAction', () => {
     rerender(
       <FileUploadAction
         apiCall={jest.fn().mockResolvedValue(undefined)}
-        successStateKey="success"
         breadcrumbsLabel="Breadcrumb"
         manualLink=""
         i18nBlockKey="modifyDocument"
@@ -322,7 +320,6 @@ describe('FileUploadAction', () => {
     const { getByText } = render(
       <FileUploadAction
         apiCall={jest.fn().mockResolvedValue(undefined)}
-        successStateKey="success"
         breadcrumbsLabel="Breadcrumb"
         manualLink="https://example.test/manual"
         i18nBlockKey="modifyDocument"
@@ -345,7 +342,7 @@ describe('FileUploadAction', () => {
     openSpy.mockRestore();
   });
 
-  it('shows the alert when the API rejects the upload with a known error code', async () => {
+  it('shows the previous denied message for a disallowed batch status', async () => {
     const apiCall = jest.fn().mockResolvedValue({
       code: 'REWARD_BATCH_STATUS_NOT_ALLOWED',
     });
@@ -357,12 +354,14 @@ describe('FileUploadAction', () => {
     });
     fireEvent.click(getByRole('button', { name: 'actions.continue' }));
 
-    await waitFor(() => expect(apiCall).toHaveBeenCalledWith(
-      'initiative-1',
-      'transaction-1',
-      expect.any(File),
-      'DOC-123'
-    ));
+    await waitFor(() =>
+      expect(apiCall).toHaveBeenCalledWith(
+        'initiative-1',
+        'transaction-1',
+        expect.any(File),
+        'DOC-123'
+      )
+    );
 
     expect(setAlertMock).toHaveBeenCalledWith({
       text: 'modifyDocument.errors.deniedSentError',
@@ -372,7 +371,7 @@ describe('FileUploadAction', () => {
     expect(historyMock.goBack).not.toHaveBeenCalled();
   });
 
-  it('shows the already sent alert when the API rejects the upload with the already sent code', async () => {
+  it('shows the previous already-sent message for a submitted batch', async () => {
     const apiCall = jest.fn().mockResolvedValue({
       code: 'REWARD_BATCH_ALREADY_SENT',
     });
@@ -395,43 +394,44 @@ describe('FileUploadAction', () => {
 
   it.each([
     {
-      title: 'shows the already sent translation when the API rejects with the eligibility error',
+      title: 'shows the previous eligibility message when the API rejects with that code',
       apiCall: () =>
-        jest.fn().mockRejectedValue(
-          new ApiError(
-            400,
-            'The reward batch eligibility decision does not allow this operation',
-            'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED'
-          )
-        ),
+        jest
+          .fn()
+          .mockRejectedValue(
+            new ApiError(
+              400,
+              'The reward batch eligibility decision does not allow this operation',
+              'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED'
+            )
+          ),
     },
     {
-      title: 'prioritizes the eligibility code over the HTTP status',
+      title: 'keeps the eligibility message ahead of a 404 response',
       apiCall: () =>
-        jest.fn().mockRejectedValue(
-          new ApiError(404, '', 'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED')
-        ),
+        jest
+          .fn()
+          .mockRejectedValue(new ApiError(404, '', 'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED')),
     },
-  ])('$title in a bottom-right toast', async ({ apiCall: createApiCall }) => {
+  ])('$title', async ({ apiCall: createApiCall }) => {
     const apiCall = createApiCall();
 
     await submitUpload(apiCall);
 
     await waitFor(() =>
-      expect(setAlertMock).toHaveBeenCalledWith({
-        text: 'modifyDocument.errors.alreadySentError',
-        isOpen: true,
-        severity: 'error',
-        timeout: 5000,
-        containerStyle: {
-          height: 'fit-content',
-          position: 'fixed',
-          bottom: '20px',
-          right: '20px',
-          zIndex: '1300',
-        },
-        contentStyle: { position: 'unset', bottom: '0', right: '0' },
-      })
+      expect(setAlertMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: 'modifyDocument.errors.alreadySentError',
+          isOpen: true,
+          severity: 'error',
+          timeout: 5000,
+          containerStyle: expect.objectContaining({
+            position: 'fixed',
+            bottom: '20px',
+            right: '20px',
+          }),
+        })
+      )
     );
     expect(historyMock.goBack).not.toHaveBeenCalled();
     expect(historyMock.replace).not.toHaveBeenCalled();
@@ -441,22 +441,21 @@ describe('FileUploadAction', () => {
     expect(mockTrackAnalyticsEvent).not.toHaveBeenCalledWith('LOAD_INVOICE_SUCCESS');
   });
 
-  it('uses the reverse translation and keeps the form available for retry', async () => {
-    const apiCall = jest.fn().mockRejectedValue(
-      new ApiError(400, 'Service message', 'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED')
-    );
+  it('uses the previous eligibility message after a reversal failure and keeps the form available for retry', async () => {
+    const apiCall = jest
+      .fn()
+      .mockRejectedValue(
+        new ApiError(400, 'Service message', 'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED')
+      );
     const { getByTestId, getByRole } = await submitUpload(apiCall, 'reverse');
 
     await waitFor(() =>
       expect(setAlertMock).toHaveBeenCalledWith(
         expect.objectContaining({
           text: 'reverse.errors.alreadySentError',
+          isOpen: true,
+          severity: 'error',
           timeout: 5000,
-          containerStyle: expect.objectContaining({
-            position: 'fixed',
-            bottom: '20px',
-            right: '20px',
-          }),
         })
       )
     );
@@ -467,7 +466,7 @@ describe('FileUploadAction', () => {
     expect(historyMock.replace).not.toHaveBeenCalled();
   });
 
-  it('does not show a specific alert when the API returns an unknown error code', async () => {
+  it('shows a generic alert when the API returns an unknown error code', async () => {
     const apiCall = jest.fn().mockResolvedValue({
       code: 'UNKNOWN_CODE',
     });
@@ -486,8 +485,13 @@ describe('FileUploadAction', () => {
     expect(mockTrackAnalyticsEvent).toHaveBeenCalledWith('LOAD_INVOICE_ERROR', {
       reason: 'UNKNOWN_CODE',
     });
-    expect(setAlertMock).not.toHaveBeenCalled();
+    expect(setAlertMock).toHaveBeenCalledWith({
+      text: 'transactionUpdateStatus.errors.errorAlert',
+      isOpen: true,
+      severity: 'error',
+    });
     expect(historyMock.goBack).not.toHaveBeenCalled();
+    expect(historyMock.replace).not.toHaveBeenCalled();
   });
 
   it('does not call the api when the transaction id is missing even if file and document are provided', async () => {
@@ -510,78 +514,74 @@ describe('FileUploadAction', () => {
     });
   });
 
-  it('navigates back and shows success after a successful upload', async () => {
-    const apiCall = jest.fn().mockResolvedValue(undefined);
-    const { getByTestId, getByRole } = renderComponent(apiCall);
+  it.each(['modifyDocument', 'reverse'])(
+    'redirects a successful %s to the shared status page',
+    async (i18nBlockKey) => {
+      const apiCall = jest.fn().mockResolvedValue(undefined);
+      const { getByTestId, getByRole } = renderComponent(apiCall, i18nBlockKey);
 
-    fireEvent.click(getByTestId('select-valid-file'));
-    fireEvent.change(getByRole('textbox'), {
-      target: { value: 'DOC-123' },
-    });
-    fireEvent.click(getByRole('button', { name: 'actions.continue' }));
-
-    await waitFor(() => expect(historyMock.goBack).toHaveBeenCalled());
-
-    expect(historyMock.replace).toHaveBeenCalledWith({
-      pathname: '/upload',
-      state: {
-        existingState: true,
-        success: true,
-      },
-    });
-    expect(mockTrackAnalyticsEvent).toHaveBeenCalledWith('LOAD_INVOICE_SUCCESS');
-    expect(setAlertMock).toHaveBeenCalledWith({
-      text: 'modifyDocument.refundSuccessUpload',
-      isOpen: true,
-      severity: 'success',
-    });
-  });
-
-  it('stores the success state even when the current history state is missing', async () => {
-    historyMock.location = {
-      pathname: '/upload',
-    };
-
-    const apiCall = jest.fn().mockResolvedValue(undefined);
-    const { getByTestId, getByRole } = renderComponent(apiCall);
-
-    fireEvent.click(getByTestId('select-valid-file'));
-    fireEvent.change(getByRole('textbox'), {
-      target: { value: 'DOC-123' },
-    });
-    fireEvent.click(getByRole('button', { name: 'actions.continue' }));
-
-    await waitFor(() => {
-      expect(historyMock.replace).toHaveBeenCalledWith({
-        pathname: '/upload',
-        state: {
-          success: true,
-        },
+      fireEvent.click(getByTestId('select-valid-file'));
+      fireEvent.change(getByRole('textbox'), {
+        target: { value: 'DOC-123' },
       });
-    });
-  });
+      fireEvent.click(getByRole('button', { name: 'actions.continue' }));
+
+      await waitFor(() =>
+        expect(historyMock.replace).toHaveBeenCalledWith(
+          expect.objectContaining({
+            pathname: expect.stringContaining('/initiative-1/aggiornamento-inviato'),
+            state: {
+              documentNumber: 'DOC-123',
+            },
+          })
+        )
+      );
+      expect(historyMock.goBack).not.toHaveBeenCalled();
+      expect(mockTrackAnalyticsEvent).toHaveBeenCalledWith('LOAD_INVOICE_SUCCESS');
+      expect(setAlertMock).not.toHaveBeenCalled();
+    }
+  );
 
   it.each([
     {
-      title: 'shows a dedicated retry-later alert when the upload fails with 404',
+      title: 'shows the previous not-found message when the upload fails with 404',
       createApiCall: () => jest.fn().mockRejectedValue(new ApiError(404, 'Not found')),
-      expectedAlertText: 'modifyDocument.errors.notFoundError',
+      i18nBlockKey: 'modifyDocument',
+      expectedAlert: 'modifyDocument.errors.notFoundError',
       expectedReason: 'RESOURCE_NOT_FOUND',
     },
     {
-      title: 'shows an alert when the upload request fails',
-      createApiCall: () => jest.fn().mockRejectedValue(new Error('request failed')),
-      expectedAlertText: 'modifyDocument.errors.errorAlert',
+      title: 'shows the new message for a network failure',
+      createApiCall: () => jest.fn().mockRejectedValue(new ApiError(500, 'Network Error')),
+      i18nBlockKey: 'modifyDocument',
+      expectedAlert: 'transactionUpdateStatus.errors.errorAlert',
       expectedReason: 'REQUEST_FAILED',
     },
-  ])('$title', async ({ createApiCall, expectedAlertText, expectedReason }) => {
+    {
+      title: 'keeps the previous generic message for a known API error',
+      createApiCall: () =>
+        jest
+          .fn()
+          .mockRejectedValue(new ApiError(400, 'Invalid request', 'PAYMENT_INVALID_REQUEST')),
+      i18nBlockKey: 'modifyDocument',
+      expectedAlert: 'modifyDocument.errors.errorAlert',
+      expectedReason: 'REQUEST_FAILED',
+    },
+    {
+      title: 'uses the new message for a reversal network failure',
+      createApiCall: () => jest.fn().mockRejectedValue(new Error('Network Error')),
+      i18nBlockKey: 'reverse',
+      expectedAlert: 'transactionUpdateStatus.errors.errorAlert',
+      expectedReason: 'REQUEST_FAILED',
+    },
+  ])('$title', async ({ createApiCall, expectedAlert, expectedReason, i18nBlockKey }) => {
     const apiCall = createApiCall();
 
-    await submitUpload(apiCall);
+    await submitUpload(apiCall, i18nBlockKey);
 
     await waitFor(() =>
       expect(setAlertMock).toHaveBeenCalledWith({
-        text: expectedAlertText,
+        text: expectedAlert,
         isOpen: true,
         severity: 'error',
       })

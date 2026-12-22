@@ -10,7 +10,8 @@
       "refundRequests",
       "refundRequestsStore",
       "modifyDocument",
-      "reverse"
+      "reverse",
+      "transactionUpdateStatus"
     ],
     "features": {
       "showRevokedStatus": false

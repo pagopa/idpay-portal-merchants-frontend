@@ -13,6 +13,7 @@ import RefundRequests from './pages/refundRequests/RefundRequests';
 import InsertReportedUser from './pages/reportedUsers/insertReportedUser';
 import ReportedUsers from './pages/reportedUsers/reportedUsers';
 import Reverse from './pages/reverse/Reverse';
+import TransactionUpdateStatus from './pages/transactionUpdateStatus/TransactionUpdateStatus';
 import routes from './routes';
 
 type ConfigProps = {
@@ -94,5 +95,10 @@ export const routesConfig: Array<ConfigProps> = [
     key: 'reverse',
     route: routes.REVERSE,
     render: () => <Reverse />,
+  },
+  {
+    key: 'transactionUpdateStatus',
+    route: routes.TRANSACTION_UPDATE_STATUS,
+    render: () => <TransactionUpdateStatus />,
   },
 ];

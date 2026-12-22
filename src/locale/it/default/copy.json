@@ -2,6 +2,15 @@
   "commons": {
     "title": "Default Bonus"
   },
+  "transactionUpdateStatus": {
+    "title": "Modifica inviata",
+    "description": "Stiamo aggiornando il documento {{documentNumber}} e l’operazione può richiedere qualche secondo.",
+    "refreshHint": "Quando torni alla pagina iniziale, se non vedi ancora le modifiche, aggiorna la tabella.",
+    "returnToList": "Torna all'elenco",
+    "errors": {
+      "errorAlert": "Si è verificato un errore e il documento non è stato aggiornato. Riprova."
+    }
+  },
   "pages": {
     "tos": {
       "and": "e l’",

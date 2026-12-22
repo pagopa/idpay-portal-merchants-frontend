@@ -11,8 +11,8 @@ import { useScopedTranslation } from '../../hooks/useScopedTranslation';
 import { useCurrentInitiativeId } from '../../hooks/useCurrentInitiativeId';
 import { MIXPANEL_EVENTS, trackAnalyticsEvent } from '../../services/analyticsService';
 import { resolveApiErrorStatus } from '../../utils/resolveApiErrorStatus';
-import { removePendingTransactionState } from '../../services/transactionStateBridge';
 import { trimFilename } from '../../helpers';
+import routes from '../../routes';
 import { ApiError } from '../../api/ApiError';
 
 interface FileUploadActionProps {
@@ -30,7 +30,6 @@ interface FileUploadActionProps {
     pointOfSaleId: string,
     docNumber: string
   ) => Promise<void | { code: string; message: string }>);
-  successStateKey: string;
   breadcrumbsLabel: string;
   manualLink: string;
   styleClass?: string;
@@ -43,10 +42,8 @@ const MISSING_FILE_DOC_NUMBER_PLACEHOLDER = '-';
 const FILE_NAME_MAX_LENGTH = 40;
 const PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED =
   'PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED';
-
 const FileUploadAction: React.FC<FileUploadActionProps> = ({
   apiCall,
-  successStateKey,
   breadcrumbsLabel,
   manualLink,
   styleClass,
@@ -73,6 +70,16 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const secondBreadcrumbLabel = scopedT(`${i18nBlockKey}.breadcrumbLabel`);
+
+  const showError = (text: string) => {
+    setAlert({
+      text,
+      isOpen: true,
+      severity: 'error',
+    });
+  };
+
+  const showUnknownError = () => showError(scopedT('transactionUpdateStatus.errors.errorAlert'));
 
   const showEligibilityError = () => {
     setAlert({
@@ -198,7 +205,7 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
       setDocNumberError(true);
     }
 
-    if (file && trxId && docNumber.trim().length >= 2) {
+    if (file && trxId && initiativeId && docNumber.trim().length >= 2) {
       setLoadingFile(true);
 
       try {
@@ -209,65 +216,56 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
           trackAnalyticsEvent(MIXPANEL_EVENTS.LOAD_INVOICE_ERROR, {
             reason: response.code,
           });
+
           if (response.code === 'REWARD_BATCH_STATUS_NOT_ALLOWED') {
-            setAlert({
-              text: scopedT(`${i18nBlockKey}.errors.deniedSentError`),
-              isOpen: true,
-              severity: 'error',
-            });
+            showError(scopedT(`${i18nBlockKey}.errors.deniedSentError`));
           } else if (response.code === 'REWARD_BATCH_ALREADY_SENT') {
-            setAlert({
-              text: scopedT(`${i18nBlockKey}.errors.alreadySentError`),
-              isOpen: true,
-              severity: 'error',
-            });
+            showError(scopedT(`${i18nBlockKey}.errors.alreadySentError`));
+          } else if (response.code === PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED) {
+            showEligibilityError();
+          } else {
+            showUnknownError();
           }
+
           setLoadingFile(false);
           return;
         }
 
         setLoadingFile(false);
-
         history.replace({
-          ...history.location,
+          pathname: routes.TRANSACTION_UPDATE_STATUS.replace(':initiative_id', initiativeId),
           state: {
-            ...(history.location.state || {}),
-            [successStateKey]: true,
+            documentNumber: normalizedDocNumber,
           },
         });
 
         trackAnalyticsEvent(MIXPANEL_EVENTS.LOAD_INVOICE_SUCCESS);
-        setAlert({
-          text: scopedT(`${i18nBlockKey}.refundSuccessUpload`),
-          isOpen: true,
-          severity: 'success',
-        });
-        history.goBack();
       } catch (error: unknown) {
-        removePendingTransactionState(initiativeId || '', trxId);
         const status = resolveApiErrorStatus(error);
-        const isNotFoundError = status === 404;
         const errorCode: unknown = error instanceof ApiError ? error.code : undefined;
         const isEligibilityError = errorCode === PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED;
 
         trackAnalyticsEvent(MIXPANEL_EVENTS.LOAD_INVOICE_ERROR, {
           reason: isEligibilityError
             ? PAYMENT_REWARD_BATCH_ELIGIBILITY_NOT_ALLOWED
-            : isNotFoundError
+            : status === 404
               ? 'RESOURCE_NOT_FOUND'
               : 'REQUEST_FAILED',
         });
+
         if (isEligibilityError) {
           showEligibilityError();
+        } else if (status === 404) {
+          showError(scopedT(`${i18nBlockKey}.errors.notFoundError`));
+        } else if (
+          error instanceof ApiError &&
+          (Boolean(errorCode) || (status !== undefined && status !== 500))
+        ) {
+          showError(scopedT(`${i18nBlockKey}.errors.errorAlert`));
         } else {
-          setAlert({
-            text: isNotFoundError
-              ? scopedT(`${i18nBlockKey}.errors.notFoundError`)
-              : scopedT(`${i18nBlockKey}.errors.errorAlert`),
-            isOpen: true,
-            severity: 'error',
-          });
+          showUnknownError();
         }
+
         setLoadingFile(false);
       }
     }
@@ -343,7 +341,6 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
           sx={{
             backgroundColor: theme.palette.background.paper,
             borderRadius: '4px',
-            minWidth: { lg: '1000px' },
           }}
         >
           <Typography variant="h6" fontWeight={theme.typography.fontWeightBold}>

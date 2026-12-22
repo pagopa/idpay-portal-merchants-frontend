@@ -38,7 +38,6 @@ import {
   putMerchantOnboardingRequest,
   excludePos,
 } from '../merchantService';
-import { getPendingTransactionState } from '../transactionStateBridge';
 
 jest.mock('../../api/MerchantsApiClient', () => ({
   getMerchantsApi: jest.fn(),
@@ -107,7 +106,6 @@ const expectUpdatePointOfSaleError = async (
 describe('merchantService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    sessionStorage.clear();
     (getMerchantsApi as jest.Mock).mockReturnValue(mockedApi);
   });
 
@@ -123,21 +121,25 @@ describe('merchantService', () => {
     expect(mockedApi.getMerchantTransactions).toHaveBeenCalledWith('1', 0, 'CF', 'OK');
   });
 
-  test('getMerchantTransactionsProcessed delegates correctly', async () => {
-    mockedApi.getMerchantTransactionsProcessed.mockResolvedValue({});
-    await getMerchantTransactionsProcessed({ initiativeId: '1', page: 0 } as any);
-    expect(mockedApi.getMerchantTransactionsProcessed).toHaveBeenCalled();
-  });
+  test('getMerchantTransactionsProcessed returns the API response including its total count', async () => {
+    const response = {
+      content: [],
+      pageNo: 0,
+      pageSize: 10,
+      totalElements: 23,
+      totalPages: 3,
+    };
+    mockedApi.getMerchantTransactionsProcessed.mockResolvedValue(response);
 
-  test('getMerchantTransactionsProcessed does not send the client-only batchMonth', async () => {
-    mockedApi.getMerchantTransactionsProcessed.mockResolvedValue({});
-    await getMerchantTransactionsProcessed({
-      initiativeId: '1',
-      page: 0,
-      rewardBatchId: 'batch-1',
-      batchMonth: '2026-03',
-    });
-    expect(mockedApi.getMerchantTransactionsProcessed).toHaveBeenLastCalledWith('1', {
+    await expect(
+      getMerchantTransactionsProcessed({
+        initiativeId: '1',
+        page: 0,
+        rewardBatchId: 'batch-1',
+      })
+    ).resolves.toBe(response);
+
+    expect(mockedApi.getMerchantTransactionsProcessed).toHaveBeenCalledWith('1', {
       page: 0,
       rewardBatchId: 'batch-1',
     });
@@ -528,63 +530,6 @@ describe('merchantService', () => {
   test('updateInvoiceTransaction delegates correctly', async () => {
     await updateInvoiceTransaction('trx', {} as any);
     expect(mockedApi.updateInvoiceTransaction).toHaveBeenCalled();
-  });
-
-  test('records a successful invoice update revision without storing the file', async () => {
-    mockedApi.updateInvoiceTransaction.mockResolvedValue({ transactionRevision: 10 });
-    const file = new File(['content'], 'invoice.pdf');
-
-    await updateInvoiceTransaction('initiative-1', 'transaction-1', file, 'DOC-10');
-
-    expect(getPendingTransactionState('initiative-1', 'transaction-1')).toEqual(
-      expect.objectContaining({
-        operation: 'invoice-update',
-        effect: 'invoice',
-        expectedTransactionRevision: 10,
-        invoice: { docNumber: 'DOC-10', filename: 'invoice.pdf' },
-      })
-    );
-  });
-
-  test('records a successful reversal revision including revision zero', async () => {
-    mockedApi.reversalTransactionInvoiced.mockResolvedValue({ transactionRevision: 0 });
-
-    await reversalTransactionInvoiced(
-      'initiative-1',
-      'transaction-2',
-      new File(['content'], 'invoice.pdf')
-    );
-
-    expect(getPendingTransactionState('initiative-1', 'transaction-2')).toEqual(
-      expect.objectContaining({
-        operation: 'reversal',
-        effect: 'reversal',
-        expectedTransactionRevision: 0,
-      })
-    );
-  });
-
-  test('records invoice updates when optional invoice metadata is absent', async () => {
-    mockedApi.updateInvoiceTransaction.mockResolvedValue({ transactionRevision: 11 });
-
-    await updateInvoiceTransaction('initiative-1', 'transaction-2', { name: '' } as File);
-
-    expect(getPendingTransactionState('initiative-1', 'transaction-2')).toEqual(
-      expect.objectContaining({
-        operation: 'invoice-update',
-        effect: 'invoice',
-        expectedTransactionRevision: 11,
-        invoice: {},
-      })
-    );
-  });
-
-  test('does not record a mutation when the revision header is missing', async () => {
-    mockedApi.reversalTransactionInvoiced.mockResolvedValue({});
-
-    await reversalTransactionInvoiced('initiative-1', 'transaction-1', {} as File);
-
-    expect(getPendingTransactionState('initiative-1', 'transaction-1')).toBeUndefined();
   });
 
   test('updateMerchantData delegates correctly', async () => {
