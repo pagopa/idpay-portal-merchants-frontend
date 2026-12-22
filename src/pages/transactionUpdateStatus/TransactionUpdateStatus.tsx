@@ -1,16 +1,30 @@
 import { Box, Button, Typography } from '@mui/material';
 import { IllusMISync } from '@pagopa/mui-italia';
 import { useHistory, useLocation } from 'react-router-dom';
+import { useCurrentInitiativeId } from '../../hooks/useCurrentInitiativeId';
 import useScopedTranslation from '../../hooks/useScopedTranslation';
+import routes from '../../routes';
 
 type TransactionUpdateStatusState = {
   documentNumber?: string;
+  canGoBack?: boolean;
 };
 
 const TransactionUpdateStatus = () => {
   const history = useHistory();
   const location = useLocation<TransactionUpdateStatusState>();
+  const { initiativeId } = useCurrentInitiativeId();
   const { t } = useScopedTranslation();
+
+  // Without the state set by the upload flow (direct access, new tab) there is no list to go back to.
+  const handleReturnToList = () => {
+    if (location.state?.canGoBack) {
+      history.goBack();
+      return;
+    }
+
+    history.replace(routes.REFUND_REQUESTS.replace(':initiative_id', initiativeId ?? ''));
+  };
 
   return (
     <Box
@@ -47,7 +61,7 @@ const TransactionUpdateStatus = () => {
         <Typography variant="body2" color="text.secondary" mb={3}>
           {t('transactionUpdateStatus.refreshHint')}
         </Typography>
-        <Button variant="contained" onClick={() => history.goBack()}>
+        <Button variant="contained" onClick={handleReturnToList}>
           {t('transactionUpdateStatus.returnToList')}
         </Button>
       </Box>

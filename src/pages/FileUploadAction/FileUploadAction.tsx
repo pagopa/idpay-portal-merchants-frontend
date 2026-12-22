@@ -236,6 +236,7 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
           pathname: routes.TRANSACTION_UPDATE_STATUS.replace(':initiative_id', initiativeId),
           state: {
             documentNumber: normalizedDocNumber,
+            canGoBack: true,
           },
         });
 

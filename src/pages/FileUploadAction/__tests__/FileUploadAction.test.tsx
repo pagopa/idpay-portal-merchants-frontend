@@ -532,6 +532,7 @@ describe('FileUploadAction', () => {
             pathname: expect.stringContaining('/initiative-1/aggiornamento-inviato'),
             state: {
               documentNumber: 'DOC-123',
+              canGoBack: true,
             },
           })
         )
