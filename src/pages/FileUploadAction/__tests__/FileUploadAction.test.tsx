@@ -129,7 +129,7 @@ describe('FileUploadAction', () => {
       replace: jest.fn(),
       location: {
         pathname: '/upload',
-        state: { existingState: true },
+        state: { existingState: true, fromPath: '/refunds/batch-1' },
       },
     };
     setAlertMock = jest.fn();
@@ -542,6 +542,24 @@ describe('FileUploadAction', () => {
       expect(setAlertMock).not.toHaveBeenCalled();
     }
   );
+
+  it('does not allow going back from the status page when the form was opened directly', async () => {
+    historyMock.location.state = undefined;
+    const apiCall = jest.fn().mockResolvedValue(undefined);
+    const { getByTestId, getByRole } = renderComponent(apiCall, 'reverse');
+
+    fireEvent.click(getByTestId('select-valid-file'));
+    fireEvent.change(getByRole('textbox'), { target: { value: 'DOC-123' } });
+    fireEvent.click(getByRole('button', { name: 'actions.continue' }));
+
+    await waitFor(() =>
+      expect(historyMock.replace).toHaveBeenCalledWith(
+        expect.objectContaining({
+          state: { documentNumber: 'DOC-123', canGoBack: false },
+        })
+      )
+    );
+  });
 
   it.each([
     {

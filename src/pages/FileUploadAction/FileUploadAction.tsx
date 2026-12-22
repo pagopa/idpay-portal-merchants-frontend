@@ -232,11 +232,14 @@ const FileUploadAction: React.FC<FileUploadActionProps> = ({
         }
 
         setLoadingFile(false);
+        const originState = history.location.state as
+          | { fromPath?: string; fromLocation?: unknown }
+          | undefined;
         history.replace({
           pathname: routes.TRANSACTION_UPDATE_STATUS.replace(':initiative_id', initiativeId),
           state: {
             documentNumber: normalizedDocNumber,
-            canGoBack: true,
+            canGoBack: Boolean(originState?.fromPath || originState?.fromLocation),
           },
         });
 
