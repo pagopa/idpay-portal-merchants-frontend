@@ -1,6 +1,6 @@
 Playwright end-to-end tests for the merchant portal.
 
-Local state-bridge tests
+Local transaction tests
 
 1. Install dependencies and Playwright browsers:
 
@@ -12,20 +12,20 @@ yarn playwright install chromium
 2. Run the deterministic local suite:
 
 ```bash
-yarn test:e2e tests/e2e/specs/transactionStateBridge.spec.ts
+yarn test:e2e tests/e2e/specs/transactionList.spec.ts
 ```
 
 The Playwright configuration starts `yarn start` automatically and mocks the portal APIs.
-The tests cover stale invoice reconciliation, stale reversal suppression, equal-revision
-cleanup, and rows without a server revision. The local fixture also mocks the OneTrust and
+The tests verify that the shop-details table shows the API data as returned, without any
+local overlay or `sessionStorage` state. The local fixture also mocks the OneTrust and
 font resources and blocks unexpected external HTTP requests, so no internet connection is
 required after dependencies and the Chromium browser have been installed.
 
 To watch the test step by step, use the Playwright Inspector:
 
 ```bash
-yarn test:e2e:debug tests/e2e/specs/transactionStateBridge.spec.ts \
-  -g "suppresses a stale reversal row"
+yarn test:e2e:debug tests/e2e/specs/transactionList.spec.ts \
+  -g "shows the API invoice data"
 ```
 
 The Inspector opens Chromium in headed mode and provides Resume, Pause, and Step over
@@ -34,7 +34,7 @@ controls. For continuous slow motion without pausing, use either
 
 ```bash
 PLAYWRIGHT_SLOWMO_MS=500 yarn test:e2e:headed \
-  tests/e2e/specs/transactionStateBridge.spec.ts --workers=1
+  tests/e2e/specs/transactionList.spec.ts --workers=1
 ```
 
 External-environment tests

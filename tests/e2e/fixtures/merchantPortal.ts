@@ -15,25 +15,11 @@ export const MERCHANT_ID = 'merchant-e2e';
 
 export const SHOP_DETAILS_PATH = `/portale-esercenti/${INITIATIVE_ID}/richieste-di-rimborso/${BATCH_ID}`;
 
-const STORAGE_KEY_PREFIX = 'idpay:merchant-transaction-state-bridge:';
 const LOCAL_PLAYWRIGHT_BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000';
 const LOCAL_PLAYWRIGHT_ORIGIN = new URL(LOCAL_PLAYWRIGHT_BASE_URL).origin;
 const SELFCARE_FONT_ORIGIN = 'https://selfcare.pagopa.it';
 const SELFCARE_FONT_PATH = '/assets/font/selfhostedfonts.css';
 const isLocalPlaywrightRun = !process.env.PLAYWRIGHT_BASE_URL;
-
-export type PendingTransactionSeed = {
-  operation: 'invoice-update' | 'reversal';
-  effect: 'invoice' | 'reversal';
-  expectedTransactionRevision: number;
-  invoice?: {
-    docNumber?: string;
-    filename?: string;
-  };
-};
-
-export const getBridgeStorageKey = (initiativeId: string, transactionId: string): string =>
-  `${STORAGE_KEY_PREFIX}${encodeURIComponent(initiativeId)}:${encodeURIComponent(transactionId)}`;
 
 export const installLocalAuth = async (page: Page): Promise<void> => {
   await page.addInitScript(
@@ -58,34 +44,6 @@ export const installLocalAuth = async (page: Page): Promise<void> => {
         org_party_role: 'ADMIN',
         org_role: 'admin',
       },
-    }
-  );
-};
-
-export const seedPendingTransactionState = async (
-  page: Page,
-  seed: PendingTransactionSeed
-): Promise<void> => {
-  await page.addInitScript(
-    ({ initiativeId, transactionId, pendingState, storageKey }) => {
-      const now = Date.now();
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          schemaVersion: 1,
-          initiativeId,
-          transactionId,
-          ...pendingState,
-          createdAt: now,
-          expiresAt: now + 30_000,
-        })
-      );
-    },
-    {
-      initiativeId: INITIATIVE_ID,
-      transactionId: TRANSACTION_ID,
-      pendingState: seed,
-      storageKey: getBridgeStorageKey(INITIATIVE_ID, TRANSACTION_ID),
     }
   );
 };
