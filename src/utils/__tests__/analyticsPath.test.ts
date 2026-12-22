@@ -31,6 +31,12 @@ describe('sanitizeAnalyticsPath', () => {
     );
   });
 
+  it('masks the initiative id from the transaction update status route', () => {
+    expect(
+      sanitizeAnalyticsPath('/portale-esercenti/69e0fa95e21efa516c7b8dec/aggiornamento-inviato')
+    ).toBe('/portale-esercenti/:initiativeId/aggiornamento-inviato');
+  });
+
   it('keeps static routes unchanged', () => {
     expect(sanitizeAnalyticsPath('/portale-esercenti/privacy-policy')).toBe(
       '/portale-esercenti/privacy-policy'
