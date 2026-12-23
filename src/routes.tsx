@@ -27,6 +27,7 @@ const ROUTES = {
   MODIFY_DOCUMENT: `${BASE_ROUTE}/:initiative_id/:pointOfSaleId/modifica-documento/:trxId/:fileDocNumber`,
 
   REVERSE: `${BASE_ROUTE}/:initiative_id/:pointOfSaleId/storna-transazione/:trxId`,
+  TRANSACTION_UPDATE_STATUS: `${BASE_ROUTE}/:initiative_id/aggiornamento-inviato`,
   EXPORT_REPORT: `${BASE_ROUTE}/:initiative_id/esporta-report`,
   SIDE_MENU_EXPORT_REPORT: `esporta-report`,
   POS_CATALOG: `${BASE_ROUTE}/catalogo-punti-vendita`

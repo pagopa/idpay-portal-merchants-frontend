@@ -5,7 +5,6 @@ import { ENV } from '../../utils/env';
 const Reverse = () => (
   <FileUploadAction
     apiCall={reversalTransactionInvoiced}
-    successStateKey="reverseUploadSuccess"
     breadcrumbsLabel={'Storico transazioni'}
     manualLink={ENV.CONFIG.HEADER.OPERATION_MANUAL_LINK}
     i18nBlockKey="reverse"

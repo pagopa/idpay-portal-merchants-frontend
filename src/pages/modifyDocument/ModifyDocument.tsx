@@ -15,7 +15,6 @@ const ModifyDocument = () => {
   return (
     <FileUploadAction
       apiCall={updateInvoiceAdapter}
-      successStateKey="refundUploadSuccess"
       breadcrumbsLabel={bLabel}
       manualLink={ENV.CONFIG.HEADER.OPERATION_MANUAL_LINK}
       i18nBlockKey="modifyDocument"

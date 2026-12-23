@@ -25,6 +25,7 @@ describe('cleanupOnLogout', () => {
       'idpay:merchant-transaction-state-bridge:initiative-1:transaction-1',
       '{"schemaVersion":1}'
     );
+    sessionStorage.setItem('unrelated-key', 'keep');
 
     cleanupOnLogout();
 
@@ -33,10 +34,9 @@ describe('cleanupOnLogout', () => {
 
     expect(sessionStorage.getItem('storesPagination')).toBeNull();
     expect(
-      sessionStorage.getItem(
-        'idpay:merchant-transaction-state-bridge:initiative-1:transaction-1'
-      )
+      sessionStorage.getItem('idpay:merchant-transaction-state-bridge:initiative-1:transaction-1')
     ).toBeNull();
+    expect(sessionStorage.getItem('unrelated-key')).toBe('keep');
   });
 
   it('does not throw if sessionStorage is not available', () => {
